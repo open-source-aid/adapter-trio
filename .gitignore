@@ -4,3 +4,4 @@
 xcuserdata/
 Vendor/OsaidBindings.xcframework/
 Sources/OsaidBindings/osaid.swift
+Package.resolved
