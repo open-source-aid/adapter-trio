@@ -1,5 +1,0 @@
-.build/
-.swiftpm/
-# Built from the `bindings` repo; see README, "Regenerating the bindings".
-Vendor/OsaidBindings.xcframework/
-Sources/OsaidBindings/osaid.swift

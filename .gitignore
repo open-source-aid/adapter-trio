@@ -2,3 +2,5 @@
 .swiftpm/
 .DS_Store
 xcuserdata/
+Vendor/OsaidBindings.xcframework/
+Sources/OsaidBindings/osaid.swift

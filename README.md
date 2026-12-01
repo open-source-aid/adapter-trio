@@ -1,58 +1,32 @@
 # adapter-trio
 
-The host side of an open-source-aid pump driver, in Swift, and the LoopKit
-`PumpManager` that lets Trio drive one.
+The Swift side of an open-source-aid driver, and the adapters that let Trio
+drive one. Pumps today, CGMs next.
 
-Two packages:
-
-| | |
+| Target | |
 |---|---|
-| `PumpHostKit` | The runtime every driver needs: the action loop, the CoreBluetooth transport, the keychain, session import, and the generated UniFFI bindings. Knows nothing about any particular pump. |
-| `TrioPumpAdapter` | The `PumpManager`: commands, history, dose accounting, grids, persisted state. Knows nothing about any particular pump either — except where noted below. |
+| `OsaidBindings` | The generated UniFFI surface. Built from the `bindings` crate; not in git. |
+| `PumpHostKit` | The host runtime: action loop, CoreBluetooth transport, link supervision, keychain, session import. No LoopKit, no pump. |
+| `YpsoKit` | One driver lookup. |
+| `TrioPumpAdapter` | The LoopKit `PumpManager`. |
 
-## What this is for
+A CGM adapter is a target beside `TrioPumpAdapter`, on the same host runtime.
 
-A driver in `pump-shared`'s sans-IO shape decides *what* to say to a pump and
-never performs any I/O. Something has to hold the radio, the clock and the
-keychain, run its action loop, and translate its vocabulary into the one the
-app speaks. That is this.
+## State
 
-The dependency on LoopKit is deliberate. It is the vocabulary Trio and the
-adapter share — doses, pump events, delivery state — and the seam between a
-driver and the app has to be written in *something*. It is Trio's fork of
-LoopKit, not the upstream one.
+- `Sources/TrioPumpAdapter/UIDriver/` is the YpsoPump setup seam and belongs
+  in the Ypso kit.
+- `DeliveryCapability.swift` and `TrioPumpManager.swift` construct
+  `YpsoDriver` rather than receiving a driver.
+- `Package.swift` reaches for `../LoopKit` and `../YpsoKitUI` by path. Both
+  need pinning before this builds from a standalone checkout.
 
-## Not generic yet
-
-Honest about the state it is in rather than claiming otherwise:
-
-- `TrioPumpAdapter/Sources/TrioPumpAdapter/UIDriver/` is the YpsoPump setup
-  and settings seam. It belongs in the Ypso kit, not here.
-- Three imports in the core name a specific driver rather than receiving one:
-  `DeliveryCapability.swift` and `TrioPumpManager.swift` construct
-  `YpsoDriver` directly. Until a driver is injected instead, this package is
-  generic in shape but not in fact.
-
-## Building
-
-Neither package builds from a standalone checkout today. `Package.swift`
-reaches for `../LoopKit` and `../YpsoKitUI` by path, because both packages
-have so far lived inside a Trio checkout. Pinning those is the first thing to
-do here.
-
-`PumpHostKit/Vendor/OsaidBindings.xcframework` and the generated
-`Sources/OsaidBindings/osaid.swift` are build products of the `bindings`
-repo and are not committed. See `PumpHostKit/README.md`.
+The LoopKit dependency is deliberate: it is the vocabulary Trio and the
+adapter share. It is Trio's fork, not upstream.
 
 ## Tests
 
-81 in `TrioPumpAdapter`, covering dose identity and accounting, history
-mapping, pairing refusals and the device grids; 13 more in `PumpHostKit` for
-link supervision, plus the host loop, error mapping and session import. They
-run with no radio and no pump: the host loop takes its services by injection,
-and the suites pass a simulated engine and an in-process transport.
-
-What they cannot cover is anything CoreBluetooth only does with a real peer —
-bonding, and whether a cancelled connection produces exactly one disconnect.
-`PumpHostKit/Tests/PumpHostKitTests/PlatformServicesTests.swift` lists those
-at the bottom, and why.
+94, no radio and no device: the host loop takes its services by injection.
+What CoreBluetooth only does with a real peer — bonding, and whether a
+cancelled connection yields exactly one disconnect — is listed at the bottom
+of `Tests/PumpHostKitTests/PlatformServicesTests.swift`.
