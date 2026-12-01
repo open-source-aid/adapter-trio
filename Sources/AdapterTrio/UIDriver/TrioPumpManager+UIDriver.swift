@@ -121,7 +121,7 @@ extension TrioPumpManager: PumpUIDriver {
             return .notAttempted(.noPumpSelected)
         }
 
-        let run = await session.pair(address: address, serverKey: ServerKeyImport.keyRef(forSerial: serial))
+        let run = await session.pair(address: address, serverKey: HostKeyRef.server(forSerial: serial))
         apply(events: run.events)
         return await settle(run.result)
     }

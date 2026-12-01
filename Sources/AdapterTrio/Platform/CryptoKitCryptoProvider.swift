@@ -182,7 +182,7 @@ public final class InMemoryCryptoKeyStore: CryptoKeyStore, @unchecked Sendable {
     }
 }
 
-func zero(_ bytes: inout [UInt8]) {
+public func zero(_ bytes: inout [UInt8]) {
     bytes.withUnsafeMutableBytes { buffer in
         guard let base = buffer.baseAddress else { return }
         memset_s(base, buffer.count, 0, buffer.count)
@@ -254,8 +254,7 @@ public struct CryptoKitCryptoProvider: CryptoProvider {
         guard let box = try? AES.GCM.SealedBox(combined: wrapped) else {
             throw CryptoProviderError.malformedCiphertext
         }
-        // A tampered or foreign blob fails authentication here, which is the
-        // point of GCM: `unwrap` never returns bytes this host did not wrap.
+        // `unwrap` never returns bytes this host did not wrap.
         return try AES.GCM.open(box, using: key)
     }
 

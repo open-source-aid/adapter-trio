@@ -1,48 +1,11 @@
 import Clibsodium
 import Foundation
+import AdapterTrio
 import Sodium
 
 #if canImport(CryptoKit)
 import CryptoKit
 #endif
-
-// Importing a **server key** out of a `pendora://session` link.
-
-public enum ServerKeyImportError: Error, Hashable, Sendable, CustomStringConvertible {
-    /// Not a `pendora://session` link at all.
-    case notAPendoraLink
-
-    case couldNotBeRead
-
-    case noKeyForThisPump
-
-    /// The bundle opened and names more than one pump, so which pump the key
-    /// is for is not decidable here.
-    case severalPumpsInThisTransfer
-
-    /// The key was read and this device's keystore would not take it, or
-    /// would not give the same key back.
-    case couldNotStore
-
-    case alreadyUsed
-
-    public var description: String {
-        switch self {
-        case .notAPendoraLink:
-            return "this link is not a pump key transfer"
-        case .couldNotBeRead:
-            return "this transfer could not be read; ask for a new link"
-        case .noKeyForThisPump:
-            return "this transfer carries no pump key"
-        case .severalPumpsInThisTransfer:
-            return "this transfer covers more than one pump; export just one"
-        case .couldNotStore:
-            return "this device's keystore would not hold the key"
-        case .alreadyUsed:
-            return "this transfer link has already been used; ask for a new one"
-        }
-    }
-}
 
 // MARK: - The link
 
@@ -66,10 +29,10 @@ public struct PendoraSessionLink: Sendable {
     }
 
     /// - Throws: `ServerKeyImportError.couldNotBeRead` for every malformation
-    /// there is, and `.notAPendoraLink` only when the scheme or host is
+    /// there is, and `.notAServerKeyLink` only when the scheme or host is
     /// someone else's.
     public init(_ url: URL) throws {
-        guard Self.looksLikeOne(url) else { throw ServerKeyImportError.notAPendoraLink }
+        guard Self.looksLikeOne(url) else { throw ServerKeyImportError.notAServerKeyLink }
 
         let text = url.absoluteString
         // Bounds first, on the link as it arrived, before a decoder sees a
@@ -326,48 +289,13 @@ public struct LibsodiumBundleOpener: SealedBundleOpener {
     }
 }
 
-// MARK: - What the user is shown
-
 #if canImport(CryptoKit)
-
-public struct ImportedServerKey: Sendable, Hashable {
-    public let serial: String
-    public let slot: Int
-    public let fingerprint: String
-    public let protection: HostKeyProtection
-    /// What the user has to be told, because the key arrived as a link.
-    public let exposure: SessionExposure
-    public let address: Data?
-
-    public init(
-        serial: String,
-        slot: Int,
-        fingerprint: String,
-        protection: HostKeyProtection,
-        address: Data? = nil,
-        exposure: SessionExposure = .travelledThroughTheSystem
-    ) {
-        self.serial = serial
-        self.slot = slot
-        self.fingerprint = fingerprint
-        self.protection = protection
-        self.address = address
-        self.exposure = exposure
-    }
-
-    /// The `KeyRef` the host files this key under, and the name the driver
-    /// will ask for it by.
-    public var keyRef: String { ServerKeyImport.keyRef(forSerial: serial) }
-}
 
 // MARK: - The import
 
 /// Takes a server key out of an opened Pendora bundle and files it under a
 /// `KeyRef`.
 public struct ServerKeyImport: Sendable {
-    /// `Action.keyAgree` names a host key with a plain string; this is the
-    /// one the server key goes under.
-    public static func keyRef(forSerial serial: String) -> String { "server.\(serial)" }
 
     static let slotCount = 8
     static let privateKeyBytes = 32
@@ -424,7 +352,7 @@ public struct ServerKeyImport: Sendable {
     }
 
     private func file(privateKey: [UInt8], slot: Int, forSerial serial: String, address: Data?) throws -> ImportedServerKey {
-        let ref = Self.keyRef(forSerial: serial)
+        let ref = HostKeyRef.server(forSerial: serial)
         var keyData = Data(privateKey)
         defer { keyData.resetBytes(in: 0 ..< keyData.count) }
 
@@ -560,7 +488,9 @@ public struct ServerKeyImport: Sendable {
 // MARK: - Intake
 
 /// Reading a `pendora://session` link the operating system handed us.
-public actor PendoraLinkIntake {
+public actor PendoraLinkIntake: ServerKeyIntake {
+    public nonisolated func looksLikeOne(_ url: URL) -> Bool { PendoraSessionLink.looksLikeOne(url) }
+
     private let importer: ServerKeyImport
     private let once: OneShotLinks
 
@@ -574,7 +504,7 @@ public actor PendoraLinkIntake {
     /// works.
     public func inspect(link url: URL) async throws -> ImportedServerKey {
         guard PendoraSessionLink.looksLikeOne(url) else {
-            throw ServerKeyImportError.notAPendoraLink
+            throw ServerKeyImportError.notAServerKeyLink
         }
         guard await !once.hasConsumed(url) else { throw ServerKeyImportError.alreadyUsed }
 
@@ -585,9 +515,9 @@ public actor PendoraLinkIntake {
 
     /// Burn the link, then open it and file the key.
     @discardableResult
-    public func `import`(link url: URL) async throws -> ImportedServerKey {
+    public func take(link url: URL) async throws -> ImportedServerKey {
         guard PendoraSessionLink.looksLikeOne(url) else {
-            throw ServerKeyImportError.notAPendoraLink
+            throw ServerKeyImportError.notAServerKeyLink
         }
         guard await !once.hasConsumed(url) else { throw ServerKeyImportError.alreadyUsed }
         await once.burn(url)

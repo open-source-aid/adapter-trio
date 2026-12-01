@@ -8,9 +8,6 @@ import CryptoKit
 import Security
 #endif
 
-// What actually protects a host-held private key on this device — stated
-// precisely, because the answer is not the one people expect.
-
 public enum HostKeyProtection: Sendable, Hashable, CustomStringConvertible {
     /// Data-protection keychain, `AfterFirstUnlockThisDeviceOnly`, not
     /// synchronisable — **and** the stored bytes are sealed under a

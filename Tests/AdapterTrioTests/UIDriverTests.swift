@@ -36,8 +36,8 @@ final class UIDriverTests: XCTestCase {
         for await _ in pump.bondingStates() {}
         await pump.beginBonding()
         _ = try? await pump.importSession(from: .file(URL(fileURLWithPath: "/dev/null")))
-        _ = try? await pump.inspectServerKeyLink(URL(string: "pendora://session")!)
-        _ = try? await pump.importServerKey(from: URL(string: "pendora://session")!)
+        _ = try? await pump.inspectServerKeyLink(URL(string: "keys://transfer")!)
+        _ = try? await pump.importServerKey(from: URL(string: "keys://transfer")!)
         _ = await pump.keyProtection
 
         XCTAssertEqual(
@@ -50,7 +50,7 @@ final class UIDriverTests: XCTestCase {
     /// A link the app took before any setup screen existed reaches the flow
     /// through the manager, unchanged, and exactly once.
     func testAWaitingLinkIsForwardedFromTheEnvironmentAndClaimedOnce() async throws {
-        let link = URL(string: "pendora://session?d=AAAA&k=BBBB")!
+        let link = URL(string: "keys://transfer?d=AAAA&k=BBBB")!
         let environment = RecordingSetupEnvironment(waitingLink: link)
         let rig = TestRig(environment: environment)
         await rig.settle()
@@ -205,7 +205,7 @@ final class UIDriverTests: XCTestCase {
         await rig.settle()
 
         do {
-            _ = try await rig.manager.importServerKey(from: URL(string: "pendora://session")!)
+            _ = try await rig.manager.importServerKey(from: URL(string: "keys://transfer")!)
             XCTFail("a bundle with no key for this pump must be refused")
         } catch {
             XCTAssertEqual(error as? ServerKeyImportError, .noKeyForThisPump)
@@ -220,7 +220,7 @@ final class UIDriverTests: XCTestCase {
         let rig = TestRig(engineState: .unpaired, environment: environment)
         await rig.settle()
 
-        _ = try await rig.manager.importServerKey(from: URL(string: "pendora://session")!)
+        _ = try await rig.manager.importServerKey(from: URL(string: "keys://transfer")!)
 
         let snapshot = await rig.manager.snapshot()
         XCTAssertEqual(snapshot.engineState, .unpaired)

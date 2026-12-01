@@ -79,9 +79,9 @@ final class PairingTests: XCTestCase {
     }
 
     /// The key the engine is told to agree against is the one
-    /// `ServerKeyImport` files, named the same way.
+    /// The host files a server key under the same name.
     func testTheServerKeyRefIsTheOneTheImporterFiles() {
-        XCTAssertEqual(ServerKeyImport.keyRef(forSerial: Self.serial), "server.10045678")
+        XCTAssertEqual(HostKeyRef.server(forSerial: Self.serial), "server.10045678")
     }
 
     // MARK: - Refused: nothing was sent

@@ -1,7 +1,8 @@
 import Foundation
-@testable import AdapterTrio
 import Sodium
 import XCTest
+@testable import AdapterTrio
+@testable import YpsoKit
 
 #if canImport(CryptoKit)
 import CryptoKit
@@ -15,7 +16,7 @@ import CryptoKit
 
 // MARK: - Building a bundle
 
-/// Seals a payload the way the key-transfer tool's `sealBundle` does, so the
+/// Seals a payload exactly the way `ypso-pandora`'s `sealBundle` does, so the
 /// opener is tested against the producer's shape rather than against itself.
 enum TestBundle {
     static var sodium: Sodium { Sodium() }
@@ -192,7 +193,7 @@ final class ServerKeyImportTests: XCTestCase {
         return (ServerKeyImport(crypto: crypto), crypto)
     }
 
-    private var ref: String { ServerKeyImport.keyRef(forSerial: TestBundle.serial) }
+    private var ref: String { HostKeyRef.server(forSerial: TestBundle.serial) }
 
     private var expectedPublicKey: Data {
         try! Curve25519.KeyAgreement.PrivateKey(
@@ -292,7 +293,7 @@ final class ServerKeyImportTests: XCTestCase {
         XCTAssertEqual(imported.serial, TestBundle.serial)
         XCTAssertEqual(imported.keyRef, "server.\(TestBundle.serial)")
         XCTAssertTrue(crypto.hasKey(for: ref))
-        XCTAssertFalse(crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: TestBundle.otherSerial)))
+        XCTAssertFalse(crypto.hasKey(for: HostKeyRef.server(forSerial: TestBundle.otherSerial)))
     }
 
     func testInspectReportsThePumpAndStoresNothing() throws {
@@ -333,7 +334,7 @@ final class ServerKeyImportTests: XCTestCase {
             XCTAssertThrowsError(try importer.import(from: link), serial) { error in
                 XCTAssertEqual(error as? ServerKeyImportError, .couldNotBeRead, serial)
             }
-            XCTAssertFalse(crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: serial)), serial)
+            XCTAssertFalse(crypto.hasKey(for: HostKeyRef.server(forSerial: serial)), serial)
         }
     }
 
@@ -351,7 +352,7 @@ final class ServerKeyImportTests: XCTestCase {
             XCTAssertEqual(error as? ServerKeyImportError, .severalPumpsInThisTransfer)
         }
         XCTAssertFalse(crypto.hasKey(for: ref))
-        XCTAssertFalse(crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: TestBundle.otherSerial)))
+        XCTAssertFalse(crypto.hasKey(for: HostKeyRef.server(forSerial: TestBundle.otherSerial)))
     }
 
     func testTwoPumpsSharingOneVaultWideKeyAreRefusedRatherThanGuessedAt() throws {
@@ -363,7 +364,7 @@ final class ServerKeyImportTests: XCTestCase {
             XCTAssertEqual(error as? ServerKeyImportError, .severalPumpsInThisTransfer)
         }
         XCTAssertFalse(crypto.hasKey(for: ref))
-        XCTAssertFalse(crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: TestBundle.otherSerial)))
+        XCTAssertFalse(crypto.hasKey(for: HostKeyRef.server(forSerial: TestBundle.otherSerial)))
     }
 
     func testASecondPumpWithoutAKeyOfItsOwnDoesNotMakeTheChoiceAmbiguous() throws {
@@ -375,7 +376,7 @@ final class ServerKeyImportTests: XCTestCase {
 
         XCTAssertEqual(imported.serial, TestBundle.serial)
         XCTAssertEqual(try crypto.publicKey(for: ref), expectedPublicKey)
-        XCTAssertFalse(crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: TestBundle.otherSerial)))
+        XCTAssertFalse(crypto.hasKey(for: HostKeyRef.server(forSerial: TestBundle.otherSerial)))
     }
 
     func testABundleWithNoServerKeyAnywhereIsRefused() throws {
@@ -543,7 +544,7 @@ final class ServerKeyImportTests: XCTestCase {
                 ServerKeyImportError.couldNotBeRead.description
             )
         }
-        XCTAssertFalse(crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: TestBundle.otherSerial)))
+        XCTAssertFalse(crypto.hasKey(for: HostKeyRef.server(forSerial: TestBundle.otherSerial)))
     }
 
     // MARK: Nothing leaks into a message
@@ -554,7 +555,7 @@ final class ServerKeyImportTests: XCTestCase {
 
         var descriptions: [String] = []
         for error in [
-            ServerKeyImportError.notAPendoraLink,
+            ServerKeyImportError.notAServerKeyLink,
             .couldNotBeRead,
             .noKeyForThisPump,
             .severalPumpsInThisTransfer,
@@ -596,14 +597,14 @@ final class ServerKeyImportTests: XCTestCase {
         // A link that is ours, and that will not open.
         let url = TestBundle.link(password: "0f1e2d3c4b5a69788796a5b4c3d2e1f1")
 
-        await XCTAssertThrowsErrorAsync(try await intake.import(link: url)) { error in
+        await XCTAssertThrowsErrorAsync(try await intake.take(link: url)) { error in
             XCTAssertEqual(error as? ServerKeyImportError, .couldNotBeRead)
         }
         XCTAssertFalse(crypto.hasKey(for: ref))
 
         let consumed = await intake.hasConsumed(url)
         XCTAssertTrue(consumed)
-        await XCTAssertThrowsErrorAsync(try await intake.import(link: url)) { error in
+        await XCTAssertThrowsErrorAsync(try await intake.take(link: url)) { error in
             XCTAssertEqual(error as? ServerKeyImportError, .alreadyUsed)
         }
     }
@@ -613,11 +614,11 @@ final class ServerKeyImportTests: XCTestCase {
         let intake = PendoraLinkIntake(importer: importer)
         let url = TestBundle.link()
 
-        let imported = try await intake.import(link: url)
+        let imported = try await intake.take(link: url)
         XCTAssertEqual(imported.slot, TestBundle.slot)
         XCTAssertEqual(try crypto.publicKey(for: ref), expectedPublicKey)
 
-        await XCTAssertThrowsErrorAsync(try await intake.import(link: url)) { error in
+        await XCTAssertThrowsErrorAsync(try await intake.take(link: url)) { error in
             XCTAssertEqual(error as? ServerKeyImportError, .alreadyUsed)
         }
     }
@@ -627,8 +628,8 @@ final class ServerKeyImportTests: XCTestCase {
         let intake = PendoraLinkIntake(importer: importer)
         for text in ["trio://pump-session?d=AAAA", "https://session?d=AAAA", "pendora://pair?d=AAAA"] {
             let url = URL(string: text)!
-            await XCTAssertThrowsErrorAsync(try await intake.import(link: url)) { error in
-                XCTAssertEqual(error as? ServerKeyImportError, .notAPendoraLink, text)
+            await XCTAssertThrowsErrorAsync(try await intake.take(link: url)) { error in
+                XCTAssertEqual(error as? ServerKeyImportError, .notAServerKeyLink, text)
             }
             let consumed = await intake.hasConsumed(url)
             XCTAssertFalse(consumed, text)
@@ -644,7 +645,7 @@ final class ServerKeyImportTests: XCTestCase {
         let url = TestBundle.link()
 
         await once.burn(url)
-        await XCTAssertThrowsErrorAsync(try await intake.import(link: url)) { error in
+        await XCTAssertThrowsErrorAsync(try await intake.take(link: url)) { error in
             XCTAssertEqual(error as? ServerKeyImportError, .alreadyUsed)
         }
     }

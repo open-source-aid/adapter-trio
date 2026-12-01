@@ -17,7 +17,7 @@ public struct LinkSupervisor {
 
     public struct Settings: Equatable, Sendable {
         public var probeInterval: TimeInterval?
-        /// How long a link is kept before it is replaced on purpose.
+        /// How long a link is kept before it is replaced.
         public var maximumAge: TimeInterval?
 
         public init(probeInterval: TimeInterval? = nil, maximumAge: TimeInterval? = nil) {

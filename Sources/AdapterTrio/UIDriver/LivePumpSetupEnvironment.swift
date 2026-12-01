@@ -8,7 +8,7 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
     private let transport: CoreBluetoothTransport
     private let sessionLinks: SessionLinkIntake
     private let sessionFiles: SessionFileIntake
-    private let serverKeys: PendoraLinkIntake
+    private let serverKeys: any ServerKeyIntake
     private let protection: HostKeyProtection
     /// The keystore, for the one question that must be answered without
     /// writing to it: is a server key already filed for this pump?
@@ -26,7 +26,7 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
         driverInfo: DriverInfo,
         transport: CoreBluetoothTransport,
         sessionImport: SessionImport,
-        serverKeyImport: ServerKeyImport,
+        serverKeys: any ServerKeyIntake,
         format: any SessionTransferFormat,
         protection: HostKeyProtection,
         once: OneShotLinks,
@@ -40,7 +40,7 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
         self.crypto = crypto
         sessionLinks = SessionLinkIntake(format: format, importer: sessionImport, once: once)
         sessionFiles = SessionFileIntake(format: format, importer: sessionImport)
-        serverKeys = PendoraLinkIntake(importer: serverKeyImport, once: once)
+        self.serverKeys = serverKeys
     }
 
     // MARK: - Scanning
@@ -118,7 +118,7 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
     }
 
     public func importServerKey(from link: URL) async throws -> ImportedServerKey {
-        try await serverKeys.import(link: link)
+        try await serverKeys.take(link: link)
     }
 
     public var keyProtection: HostKeyProtection {
@@ -133,7 +133,7 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
     /// risking an agreement key minted on the spot.
     public func serverKeyPresence(forSerial serial: String) async -> ServerKeyPresence {
         guard let crypto else { return .cannotTell }
-        return crypto.hasKey(for: ServerKeyImport.keyRef(forSerial: serial)) ? .present : .absent
+        return crypto.hasKey(for: HostKeyRef.server(forSerial: serial)) ? .present : .absent
     }
 
     // MARK: - Reading a picked file
