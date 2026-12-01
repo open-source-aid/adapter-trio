@@ -20,7 +20,7 @@ from a standalone checkout.
 
 ## Tests
 
-176, no radio and no device: the host loop takes its services by injection.
+No radio and no device: the host loop takes its services by injection.
 What CoreBluetooth only does with a real peer is listed at the bottom of
 `Tests/AdapterTrioTests/PlatformServicesTests.swift`.
 
