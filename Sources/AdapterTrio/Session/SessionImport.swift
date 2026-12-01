@@ -5,7 +5,6 @@ import Foundation
 /// Which pump the user said they were importing, to check the blob against.
 public struct PumpIdentity: Sendable, Hashable {
     public var serial: UInt32?
-    /// The six-byte BLE address, as the ABI carries one.
     public var address: Data?
 
     public init(serial: UInt32? = nil, address: Data? = nil) {
@@ -14,11 +13,8 @@ public struct PumpIdentity: Sendable, Hashable {
     }
 }
 
-/// Where a candidate session came from.
 public enum SessionOrigin: Sendable, Hashable {
-    /// Typed, pasted or produced inside the app.
     case inApp
-    /// A URL the operating system handed us.
     case deeplink
     case file
 }
@@ -43,10 +39,8 @@ public enum SessionExposure: Sendable, Hashable, CustomStringConvertible {
     }
 }
 
-/// A pairing that was imported, as a user interface may show it.
 public struct ImportedSession: Sendable, Hashable {
     public let serial: UInt32
-    /// Six raw bytes, the way the ABI carries an address.
     public let address: Data
     public let version: UInt8
     public let keyless: Bool
@@ -85,30 +79,20 @@ public struct ImportedSession: Sendable, Hashable {
 
 /// Why an import was refused, in terms a user interface can show.
 public enum SessionImportError: Error, Hashable, Sendable, CustomStringConvertible {
-    /// Not a session at all: the file or link holds something else.
     case notASession
-    /// It is a session, cut short.
     case truncated
-    /// The checksum does not match.
     case corrupt
-    /// A session format this build does not read.
     case unsupportedVersion(UInt8)
     /// Well formed enough to parse, with a field out of range.
     case malformed
-    /// No driver in this build can read this kind of session.
     case unknownDriver(String)
-    /// A pairing for a different pump than the one the user selected.
     case wrongPump(expected: String, found: String)
-    /// The host could not wrap the session for storage.
     case couldNotWrap
-    /// The store refused the write, or could not confirm it.
     case couldNotStore
-    /// It was written, and the engine still did not come up paired.
     case engineDidNotPair(EngineState)
     /// The engine could not be created or could not be driven, so the import
     /// was never confirmed.
     case couldNotConfirm
-    /// A one-shot source was used twice.
     case alreadyImported
 
     public var description: String {
@@ -141,16 +125,13 @@ public enum SessionImportError: Error, Hashable, Sendable, CustomStringConvertib
     }
 }
 
-/// The driver's own parser over a session blob.
 public protocol SessionBlobValidator: Sendable {
-    /// What this blob identifies, or a reason it is refused.
     func inspect(_ blob: SecretBytes) throws -> SessionSummary
 }
 
 /// Validates a session produced elsewhere, writes it, and confirms the engine
 /// comes up paired on it.
 public struct SessionImport: Sendable {
-    /// A fresh engine for the device this session is for.
     public typealias EngineFactory = @Sendable () throws -> any PumpEngine
 
     public let driverInfo: DriverInfo
@@ -175,7 +156,6 @@ public struct SessionImport: Sendable {
 
     // MARK: - Validation
 
-    /// Check a candidate and say what it is, writing nothing.
     public func inspect(
         _ blob: SecretBytes,
         expecting identity: PumpIdentity? = nil,

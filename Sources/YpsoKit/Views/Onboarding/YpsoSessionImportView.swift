@@ -3,20 +3,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Step three: bring in a pairing that was made somewhere else.
-///
-/// One of the two routes to a paired engine. This one takes a session blob
-/// another app produced, by link or by file, and changes nothing on the pump.
-/// The other is `YpsoPairingView`, which agrees a new key with the pump
-/// itself — and which needs what this screen files before it can run, so the
-/// branch to it is offered from here.
-///
-/// Two things it will not do, both of which are deliberate:
-///
-/// - It never renders the pairing. Not the blob, not the link, not a
-///   credential — only the fields of `ImportedSession`, which carries no way
-///   back to any of them.
-/// - On a refusal it shows the error's own sentence and stops. Those
-///   sentences are uniform on purpose; see `RefusalText`.
 public struct YpsoSessionImportView: View {
     @ObservedObject var viewModel: YpsoSessionImportViewModel
 
@@ -123,9 +109,7 @@ public struct YpsoSessionImportView: View {
 
     @ViewBuilder  private func refused(_ message: String) -> some View {
         Section {
-            // The error's own sentence, whole. Nothing is added here, and
-            // nothing may be: these messages are uniform so that a refusal
-            // cannot be used to probe what was wrong with a pairing.
+            // The error's own sentence, whole.
             Label(message, systemImage: "exclamationmark.triangle")
                 .fixedSize(horizontal: false, vertical: true)
         }

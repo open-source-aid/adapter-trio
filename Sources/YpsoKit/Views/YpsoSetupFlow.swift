@@ -1,18 +1,14 @@
 import AdapterTrio
 import SwiftUI
 
-/// The screens setup runs through. A Pendora hand-over is not one of them: it
-/// is a drawer over whichever screen is showing.
 public enum YpsoUIScreen: Hashable, Sendable {
     case scan
     case bonding
     case sessionImport
     case settings
-    /// Nothing behind the handover drawer: the drawer is the whole screen.
     case handover
 }
 
-/// Setup, from an empty list of pumps to a paired one.
 public struct YpsoSetupFlowView: View {
     @StateObject private var coordinator: YpsoSetupCoordinator
     private let onDone: (@MainActor () -> Void)?
@@ -90,12 +86,13 @@ public struct YpsoSetupFlowView: View {
     }
 }
 
-/// The flow's state: one view model per screen, the hand-over drawer, and the path.
+/// The flow's state: one view model per screen, the hand-over drawer, and the
+/// path.
 @MainActor
 public final class YpsoSetupCoordinator: ObservableObject {
     @Published public private(set) var root: YpsoUIScreen
     @Published public var path: [YpsoUIScreen] = []
-    /// The pump's serial as this flow knows it. Not a secret: the pump advertises it.
+    /// The pump's serial as this flow knows it.
     @Published public private(set) var pumpSerial: String?
 
     public let scanViewModel: YpsoScanViewModel
@@ -157,8 +154,6 @@ public final class YpsoSetupCoordinator: ObservableObject {
 
     // MARK: - Links
 
-    /// Take the link the app is holding, if it is holding one. Claiming is
-    /// destructive on the app's side, so this happens once per link.
     public func claimWaitingLink() async {
         guard let url = await pump.claimWaitingLink() else { return }
         open(url, asRoot: path.isEmpty)
@@ -205,7 +200,6 @@ public final class YpsoSetupCoordinator: ObservableObject {
         show(.sessionImport)
     }
 
-    /// Only the digits of a name the pump broadcast in the clear.
     func carryForward(serialFrom advertisedName: String?) {
         guard let advertisedName else { return }
         let digits = advertisedName.filter(\.isNumber)

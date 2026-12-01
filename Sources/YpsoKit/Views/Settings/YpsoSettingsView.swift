@@ -3,13 +3,6 @@ import SwiftUI
 
 /// What the pump last said, once it is set up, and the one destructive action
 /// this driver has.
-///
-/// Laid out like the other kits' settings screens — status at the top,
-/// details below, the removal at the bottom behind a confirmation — with one
-/// difference that is worth naming rather than hiding: there is no suspend,
-/// no resume, no manual temp basal and no insulin type here. Those belong to
-/// the LoopKit `PumpManager`, which is being written separately, and a button
-/// that cannot yet reach the pump would be worse than its absence.
 public struct YpsoSettingsView: View {
     @ObservedObject var viewModel: YpsoSettingsViewModel
 

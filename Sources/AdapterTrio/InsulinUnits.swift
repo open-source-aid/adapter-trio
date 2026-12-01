@@ -41,7 +41,6 @@ public enum TrioInsulin {
 
 // MARK: - The device grid
 
-/// Snapping a requested amount to a value the device actually accepts.
 public enum DeviceGrid {
     /// The greatest supported bolus at or below `requested`, or nil when the
     /// device supports nothing that small.

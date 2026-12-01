@@ -6,7 +6,6 @@ import HealthKit
 // snapshot LoopKit reads synchronously, the `Task` hop onto the actor, and
 // the translation of engine events into delegate callbacks.
 
-/// A completion handler on its way onto an actor.
 struct UncheckedSendable<Value>: @unchecked Sendable {
     let value: Value
     init(_ value: Value) { self.value = value }
@@ -90,7 +89,6 @@ extension TrioPumpManager {
         }
     }
 
-    /// Submit a delivering command whose dose is registered first.
     func runDelivering(
         _ command: Command,
         dose: TrioPumpManagerState.CommandedDose,
@@ -149,7 +147,6 @@ extension TrioPumpManager {
 
     // MARK: - Mutating stored state
 
-    /// Called once, when a delivering command first shows progress.
     func onDeliveryStarted(_ body: @escaping @Sendable () -> Void) {
         lock.withLock { deliveryStartedHook = body }
     }
@@ -472,17 +469,14 @@ extension TrioPumpManager {
     /// adapter submitted it and still be that dose.
     static let doseMatchWindow: TimeInterval = 10 * 60
 
-    /// How long a finished dose is kept.
     static let doseRecordRetention: TimeInterval = 24 * 60 * 60
 
     /// How far a record may sit from a commanded dose's start and still be
     /// read as that dose cut short rather than as a separate one.
     static let stoppedDoseWindow: TimeInterval = 30
 
-    /// How often the pump's clock is offered to the driver for checking.
     static let clockSyncInterval: TimeInterval = 60 * 60
 
-    /// The dose as it stands now: still delivering, amount still to change.
     func tempBasalEvent(for temp: TrioPumpManagerState.CommandedTempBasal) -> NewPumpEvent? {
         let insulinType = lock.withLock { state.insulinType }
         let dose = DoseEntry(
@@ -521,7 +515,6 @@ extension TrioPumpManager {
         return NewPumpEvent(date: dose.startDate, dose: entry, raw: dose.raw, title: "Bolus", type: .bolus)
     }
 
-    /// The same dose, accounted for: what was delivered, when it ended.
     func finalEvent(
         for dose: TrioPumpManagerState.CommandedDose,
         deliveredMilliunits: UInt32,
@@ -658,7 +651,6 @@ extension TrioPumpManager {
 
     // MARK: - History
 
-    /// A commanded dose as the pump's own record closes it.
     struct FinalizedDose {
         let identifier: String
         let deliveredMilliunits: UInt32
@@ -666,7 +658,6 @@ extension TrioPumpManager {
         let event: NewPumpEvent
     }
 
-    /// How far back the first sync reads, when there is no cursor to stop at.
     static let firstSyncRecords: UInt16 = 100
 
     /// How far back `scanPumpLog()` reads.
@@ -682,7 +673,6 @@ extension TrioPumpManager {
         /// The pump's own high-watermark, so the caller knows whether this
         /// page caught up or another is owed.
         var newest: UInt32?
-        /// The dose that was in flight, as pump history accounts for it.
         var finalizedInFlight: FinalizedDose?
     }
 
@@ -699,7 +689,6 @@ extension TrioPumpManager {
         guard !entries.isEmpty else { return HistorySync(newest: newest) }
         guard let serial = currentSnapshot().state.pumpSerial else { return HistorySync(newest: newest) }
 
-        // The cursor must never pass a record the pump has not finished with.
         let cursor = snapshot.state.lastHistorySequence
         let walked = entries.filter { $0.sequence > cursor }
         let unfinished = walked.filter(\.isStillRunning).map(\.sequence).min()
@@ -821,7 +810,6 @@ extension TrioPumpManager {
         }?.offset
     }
 
-    /// What a suppressed emulation record says it moved, for the pump log.
     static func emulationAmounts(_ entry: HistoryEntry) -> String {
         switch entry.event {
         case let .bolus(_, requestedMilliunits, deliveredMilliunits, seconds, _, inProgress, _):
@@ -848,7 +836,6 @@ extension TrioPumpManager {
         return "the zero-rate pause an emulated temp basal runs on"
     }
 
-    /// Whether an unmatched record was programmed on the pump's own screen.
     private func programmedOnThePump(_ entry: HistoryEntry, recordStart: Date?) -> Bool {
         switch entry.event {
         case .bolus,
@@ -860,13 +847,11 @@ extension TrioPumpManager {
         }
     }
 
-    /// How far delivery is accounted for, for this sync.
     func reconciliationDate(at syncDate: Date, unaccounted dose: TrioPumpManagerState.CommandedDose?) -> Date {
         guard let dose else { return syncDate }
         return min(syncDate, dose.startDate)
     }
 
-    /// Hand the events to Trio and wait for it to say it stored them.
     func deliver(
         events: [NewPumpEvent],
         lastReconciliation: Date?,

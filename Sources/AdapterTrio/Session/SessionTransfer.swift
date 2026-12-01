@@ -4,18 +4,12 @@ import Foundation
 // How a session gets *to* the host: a link the operating system hands us, or
 // a file the user picks.
 
-/// Why a candidate could not even be read out of its carrier.
 public enum SessionTransferError: Error, Hashable, Sendable, CustomStringConvertible {
-    /// Not one of ours: wrong scheme, wrong host, or not a URL at all.
     case notASessionLink
     case missingPayload
-    /// A payload that is not in the encoding this format uses.
     case malformedPayload
-    /// A format version this build does not read.
     case unsupportedFormat(String)
-    /// Far larger than any session, so it is not read at all.
     case tooLarge(bytes: Int)
-    /// A parameter this format does not define.
     case unexpectedParameter(String)
 
     public var description: String {
@@ -30,18 +24,14 @@ public enum SessionTransferError: Error, Hashable, Sendable, CustomStringConvert
     }
 }
 
-/// One wire format for moving a session between apps.
 public protocol SessionTransferFormat: Sendable {
-    /// What this format calls itself, for a diagnostic that names no bytes.
     var name: String { get }
 
     func blob(from url: URL) throws -> SecretBytes
 
-    /// The candidate a file's contents carry.
     func blob(fromFileContents contents: Data) throws -> SecretBytes
 }
 
-/// The file a document picker returns.
 public enum SessionFileType {
     public static let fileExtension = "trio-session"
     /// Declare this in the app's `Info.plist` under
@@ -102,7 +92,6 @@ public actor OneShotLinks {
     public func hasConsumed(_ url: URL) -> Bool { consumed.contains(Self.fingerprint(of: url)) }
     public func hasConsumed(_ text: String) -> Bool { consumed.contains(Self.fingerprint(of: text)) }
 
-    /// Mark a link used.
     public func burn(_ url: URL) { consumed.insert(Self.fingerprint(of: url)) }
     public func burn(_ text: String) { consumed.insert(Self.fingerprint(of: text)) }
 
@@ -113,7 +102,6 @@ public actor OneShotLinks {
     }
 }
 
-/// Reading a session out of a file the user picked.
 public struct SessionFileIntake: Sendable {
     private let format: any SessionTransferFormat
     private let importer: SessionImport

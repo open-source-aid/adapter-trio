@@ -1,11 +1,8 @@
 import Foundation
 
-/// One submitted command and everything that came back with it.
 public struct CommandRun: Sendable {
-    /// The engine's id for the command, or nil when nothing was submitted.
     public let id: UInt32?
     public let result: CommandResult
-    /// Every event the engine produced while the command ran, in order.
     public let events: [Event]
 }
 
@@ -16,16 +13,12 @@ public actor PumpHostSession {
     public let capability: DeliveryCapability
 
     private let host: PumpHost
-    /// The transport the host runs on, when this session built its own.
     public var bluetooth: CoreBluetoothTransport? { services?.ble as? CoreBluetoothTransport }
 
-    /// The services the host runs against, when this session built them.
     private let services: HostServices?
     private var observer: (@Sendable ([Event]) -> Void)?
 
-    /// Every event drained from the host, in order.
     private var seen: [Event] = []
-    /// How many commands are running.
     private var running = 0
 
     private var busy = false
@@ -70,7 +63,6 @@ public actor PumpHostSession {
         }
     }
 
-    /// Called with every batch of engine events, on this actor.
     public func setEventObserver(_ observer: @escaping @Sendable ([Event]) -> Void) {
         self.observer = observer
     }
@@ -111,7 +103,6 @@ public actor PumpHostSession {
 
     // MARK: - Submitting
 
-    /// Submit one command and wait for the engine to settle.
     public func submit(_ command: Command) async -> CommandRun {
         await acquire()
         defer { release() }
@@ -165,7 +156,6 @@ public actor PumpHostSession {
         await publishNewEvents()
     }
 
-    /// How far the command in flight has got.
     public func progress() async -> PumpHost.Progress? {
         await host.progress
     }
@@ -276,7 +266,6 @@ public actor PumpHostSession {
         return seen.count
     }
 
-    /// Everything reported since the window opened.
     private func closeWindow(from start: Int) -> [Event] {
         running = max(0, running - 1)
         let events = start < seen.count ? Array(seen[start...]) : []
@@ -284,7 +273,6 @@ public actor PumpHostSession {
         return events
     }
 
-    /// Take what the host has, record it, and publish it as it happens.
     private func drainOnce() async {
         let batch = await host.drainEvents()
         guard !batch.isEmpty else { return }
@@ -309,7 +297,6 @@ public actor PumpHostSession {
 
     // MARK: - The FIFO gate
 
-    /// An async gate, in arrival order.
     private func acquire() async {
         guard busy else {
             busy = true

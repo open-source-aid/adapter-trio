@@ -4,7 +4,6 @@ import Foundation
 // stream of them, and the one sentence a status surface is allowed to say.
 
 public extension TrioPumpManager {
-    /// The setup screens' half of the seam.
     var setupEnvironment: any PumpSetupEnvironment {
         get { lock.withLock { environment } }
         set {
@@ -38,9 +37,7 @@ public extension TrioPumpManager {
     }
 }
 
-/// What a status surface shows for this pump, and why.
 public enum TrioPumpStatusNotice: Sendable, Equatable {
-    /// No session has been imported — or the pump rejected the one there is.
     case notPaired(String)
     /// An `Outcome.unknown` is latched.
     case deliveryUncertain
@@ -52,7 +49,6 @@ public enum TrioPumpStatusNotice: Sendable, Equatable {
 }
 
 extension TrioPumpManager {
-    /// Called with the engine state every time one is read or reported.
     func applyEngineState(_ state: EngineState) {
         let changed: Bool = lock.withLock {
             // Once the stored session has changed under a settled engine, the
@@ -67,7 +63,6 @@ extension TrioPumpManager {
         publishSnapshot()
     }
 
-    /// Remember that the pump answered, for the "last communication" row.
     func noteCommunication(at date: Date = Date()) {
         lock.withLock { lastCommunication = date }
     }
@@ -85,7 +80,6 @@ extension TrioPumpManager {
         publishSnapshot()
     }
 
-    /// Give the engine back the last word.
     func releasePairingLatch() {
         lock.withLock { storedPairing = nil }
     }
@@ -110,7 +104,6 @@ extension TrioPumpManager {
         lock.withLock { _ = snapshotContinuations.removeValue(forKey: id) }
     }
 
-    /// Hand the current snapshot to everyone watching.
     func publishSnapshot() {
         let (snapshot, continuations) = lock.withLock {
             (unlockedSnapshot(), Array(snapshotContinuations.values))
@@ -130,6 +123,5 @@ extension TrioPumpManager {
 }
 
 extension TrioPumpManager {
-    /// The stored-pairing latch, read under the lock.
     var storedPairingForTesting: EngineState? { lock.withLock { storedPairing } }
 }

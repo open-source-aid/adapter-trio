@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// Pendora hand-over: one drawer, two phases. Confirm — a compact, dismissable sheet
-/// proposing to add or replace a pump. Setting up — the same drawer rises to about two
-/// thirds and locks while the offline key exchange runs, then succeeds or offers a retry.
 public struct PendoraConfirmView: View {
     @ObservedObject private var model: PendoraHandoverViewModel
     private let prompt: PendoraPrompt
@@ -21,7 +18,8 @@ public struct PendoraConfirmView: View {
             bottomInset: 0,
             heroGap: settingUp ? 14 : 10,
             dismissable: !model.locked,
-            // Only while the exchange is in flight; a result sizes to its content.
+            // Only while the exchange is in flight; a result sizes to its
+            // content.
             minFraction: model.locked ? 0.66 : nil,
             onClose: { model.cancel() },
             hero: { YpsoPumpPhoto().frame(width: 210, height: 116) }
@@ -93,7 +91,6 @@ public struct PendoraConfirmView: View {
 }
 
 public extension View {
-    /// The hand-over drawer over whatever is showing.
     func pendoraDrawer(_ model: PendoraHandoverViewModel) -> some View {
         modifier(PendoraDrawer(model: model))
     }

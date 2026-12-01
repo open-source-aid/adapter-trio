@@ -2,10 +2,6 @@ import SwiftUI
 
 /// A paragraph the user is meant to stop and read: the exposure warning after
 /// a link import, the uncertain-delivery notice on the settings screen.
-///
-/// Deliberately plain. The text these carry is written by `PumpHostKit` and
-/// is already as strong as it should be; dressing it up in red would make the
-/// weaker ones look stronger than they are.
 struct WarningCallout: View {
     let title: String?
     let message: String
@@ -29,7 +25,6 @@ struct WarningCallout: View {
     }
 }
 
-/// A row of label and value, which is most of a settings screen.
 struct DetailRow: View {
     let label: String
     let value: String

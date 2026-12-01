@@ -1,7 +1,6 @@
 import Foundation
 
 public extension TherapyState {
-    /// Nothing known yet.
     static let unknownState = TherapyState(mode: .unknown, basal: .unknown, bolus: .unknown, extended: .unknown)
     /// Delivery stopped, which is where `stop()` has to leave the pump.
     static let suspendedState = TherapyState(mode: .suspended, basal: .scheduled, bolus: .idle, extended: .idle)

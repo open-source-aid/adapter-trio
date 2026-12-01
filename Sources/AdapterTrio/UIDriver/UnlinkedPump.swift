@@ -1,6 +1,5 @@
 import Foundation
 
-/// The seam, answered by a build that has no pump to answer for.
 public final class UnlinkedPump: PumpUIDriver, Sendable {
     private let environment = UnconfiguredSetupEnvironment()
 
@@ -11,7 +10,6 @@ public final class UnlinkedPump: PumpUIDriver, Sendable {
     public func discoveredPumps() -> AsyncStream<DiscoveredPump> { environment.discoveredPumps() }
     public func stopDiscovery() async { await environment.stopDiscovery() }
     public func select(_ pump: DiscoveredPump) async throws { try await environment.select(pump) }
-    /// No manager, so nothing to record it on.
     public var statusRefreshInterval: TimeInterval { get async { 10 } }
     public func setStatusRefreshInterval(_: TimeInterval) async {}
     public var statusRefreshChoices: [TimeInterval] { [5, 10, 30, 60, 300] }
@@ -56,7 +54,6 @@ public final class UnlinkedPump: PumpUIDriver, Sendable {
         )
     }
 
-    /// Refused here, with the first thing that is missing.
     public func pairPump() async -> PairingResult {
         .notAttempted(await pairingReadiness().blockers.first ?? .noPumpSelected)
     }

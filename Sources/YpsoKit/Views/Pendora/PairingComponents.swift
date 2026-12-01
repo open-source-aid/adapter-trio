@@ -4,12 +4,9 @@ import SwiftUI
 #endif
 
 /// The pump artwork, for the places that cannot take a SwiftUI view.
-///
-/// One asset, one accessor: `smallImage` on the pump manager and the device
-/// picker's row both come from here, so a build cannot show two different
-/// pumps for the same device.
 public enum YpsoArtwork {
-    /// This module's resource bundle, for a caller that loads the asset itself.
+    /// This module's resource bundle, for a caller that loads the asset
+    /// itself.
     public static var bundle: Bundle { .module }
 
     #if canImport(UIKit)
@@ -19,7 +16,8 @@ public enum YpsoArtwork {
     #endif
 }
 
-/// The real YpsoPump on transparency (asset `YpsoPumpPhoto`, this module's bundle).
+/// The real YpsoPump on transparency (asset `YpsoPumpPhoto`, this module's
+/// bundle).
 public struct YpsoPumpPhoto: View {
     public init() {}
 
@@ -31,7 +29,8 @@ public struct YpsoPumpPhoto: View {
     }
 }
 
-/// The pump the flow is about: the serial, the model, and the pump it takes over from.
+/// The pump the flow is about: the serial, the model, and the pump it takes
+/// over from.
 public struct YpsoPumpIdentity: View {
     let serial: String
     var replacing: String?
@@ -71,7 +70,8 @@ public struct YpsoPumpIdentity: View {
 
 public enum SetupStepState: Equatable { case done, active, pending, failed }
 
-/// One step of a setup: the state is in the icon and its word, never colour alone.
+/// One step of a setup: the state is in the icon and its word, never colour
+/// alone.
 struct SetupStepRow: View {
     let state: SetupStepState
     let label: String
@@ -127,8 +127,6 @@ struct SetupStepList: View {
         }
     }
 
-    /// The offline key exchange as steps. It runs as one call, so the list shows the task
-    /// in order with the human step called out and marks that step on a failure.
     static func pairing(failed: Bool) -> [Step] {
         [
             Step(
@@ -148,7 +146,6 @@ struct SetupStepList: View {
     }
 }
 
-/// The key exchange's body — no hero of its own.
 struct PairingStatusContent: View {
     let serial: String
     let status: PendoraHandoverStatus

@@ -52,7 +52,6 @@ public enum BondingState: Equatable, Sendable, CustomStringConvertible {
     /// The pump answered an ATT request after a pairing prompt, which it can
     /// only do over an encrypted, bonded link.
     case bonded
-    /// Pairing did not complete.
     case failed(BondingFailure)
 
     /// True while the user is expected to be looking at the pump's screen.
@@ -109,10 +108,8 @@ enum BleErrorClass: Equatable {
     /// security-level problem. Not terminal either — the engine has work to
     /// do about it.
     case authorizationRequired(code: UInt8)
-    /// Any other ATT status: the pump answered, and said no.
     case pumpRefused(code: UInt8)
     case linkLost(bonding: BondingFailure?)
-    /// Nothing better is known.
     case terminal
 }
 
@@ -121,7 +118,6 @@ enum BleErrorMapping {
     static func classify(_ error: Error) -> BleErrorClass {
         let nsError = error as NSError
         if nsError.domain == CBATTErrorDomain {
-            // ATT status codes are a single byte on the wire.
             let code = nsError.code
             guard code > 0, code <= 0xFF else { return .terminal }
             switch CBATTError.Code(rawValue: code) {
@@ -176,13 +172,10 @@ enum BleErrorMapping {
 /// and tested — on its own.
 struct BondingMonitor {
     enum Event: Equatable {
-        /// An operation completed with no error.
         case operationSucceeded
-        /// An error came back for an operation, already classified.
         case operationFailed(BleErrorClass)
         /// The link dropped, with whatever CoreBluetooth said about it.
         case disconnected(BleErrorClass?)
-        /// A fresh connect attempt is starting.
         case connecting
     }
 
@@ -307,7 +300,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
 
     private var central: CBCentralManager!
 
-    // All of the following are queue-confined.
     private var pending: PendingOp?
     private var nextToken: UInt64 = 1
     private var peripheral: CBPeripheral?
@@ -329,7 +321,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
     private let notificationContinuation: AsyncStream<PumpNotification>.Continuation
     private let bondingContinuation: AsyncStream<BondingState>.Continuation
 
-    /// Notifications pushed by the peripheral, in arrival order.
     public let notifications: AsyncStream<PumpNotification>
 
     /// Bonding state as it changes, for a UI that has to tell the user to
@@ -605,7 +596,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
         probeTimer = nil
     }
 
-    /// Do what the supervisor decided, and nothing else.
     private func carry(_ decision: LinkSupervisor.Decision) {
         dispatchPrecondition(condition: .onQueue(queue))
         guard let peripheral, peripheral.state == .connected else { return }
@@ -650,7 +640,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
         }
     }
 
-    /// Peripherals iOS already holds a connection to, as advertisements.
     public func connected(withServices services: [Uuid]) -> [Advertisement] {
         let uuids = services.map { CBUUID(string: $0.uuidString) }
         return queue.sync {
@@ -737,7 +726,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
         }
     }
 
-    /// Stop every scan this transport started.
     public func stopScan() {
         queue.async {
             for (id, continuation) in self.scanContinuations {
@@ -759,7 +747,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
 
 // MARK: - A scanner on its own
 
-/// Finding a pump, for a caller that has no transport yet.
 public final class BluetoothScanner: Sendable {
     public let transport: CoreBluetoothTransport
 
@@ -916,7 +903,6 @@ extension CoreBluetoothTransport: CBCentralManagerDelegate {
 // MARK: - CBPeripheralDelegate
 
 extension CoreBluetoothTransport: CBPeripheralDelegate {
-    /// The link probe answered, so the link is alive.
     public func peripheral(_ peripheral: CBPeripheral, didReadRSSI _: NSNumber, error: Error?) {
         guard peripheral.identifier == self.peripheral?.identifier else { return }
         carry(supervisor.probeAnswered(failed: error != nil))

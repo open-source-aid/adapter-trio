@@ -9,7 +9,6 @@ public enum ServerKeyPresence: Sendable, Equatable, Hashable {
     case cannotTell
 }
 
-/// Why a pairing attempt would not be made.
 public enum PairingBlocker: Sendable, Equatable {
     case noPumpSelected
     case noPairingRecord
@@ -71,9 +70,7 @@ public enum PairingResult: Sendable, Equatable {
     case paired
     case notAttempted(PairingBlocker)
     case refused(Refusal)
-    /// Sent, and the pump kept the key it had.
     case failed(Failure)
-    /// Sent, and no answer came back.
     case unresolved
 
     public var isPaired: Bool { self == .paired }

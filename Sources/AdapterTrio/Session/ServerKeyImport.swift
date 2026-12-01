@@ -8,15 +8,12 @@ import CryptoKit
 
 // Importing a **server key** out of a `pendora://session` link.
 
-/// Why a server-key import was refused.
 public enum ServerKeyImportError: Error, Hashable, Sendable, CustomStringConvertible {
     /// Not a `pendora://session` link at all.
     case notAPendoraLink
 
-    /// The link, or the bundle inside it, could not be read.
     case couldNotBeRead
 
-    /// The bundle opened and carries no usable server key for any pump.
     case noKeyForThisPump
 
     /// The bundle opened and names more than one pump, so which pump the key
@@ -27,7 +24,6 @@ public enum ServerKeyImportError: Error, Hashable, Sendable, CustomStringConvert
     /// would not give the same key back.
     case couldNotStore
 
-    /// A one-shot link was offered twice.
     case alreadyUsed
 
     public var description: String {
@@ -56,7 +52,6 @@ public struct PendoraSessionLink: Sendable {
     public static let scheme = "pendora"
     public static let host = "session"
 
-    /// The whole link, before anything is decoded.
     static let maxLinkBytes = 256 * 1024
     static let maxBundleBytes = 192 * 1024
     static let maxPasswordBytes = 1024
@@ -66,7 +61,6 @@ public struct PendoraSessionLink: Sendable {
     /// The password, as the UTF-8 bytes Argon2id is fed.
     var password: [UInt8]
 
-    /// Whether this is one of ours, decoding nothing.
     public static func looksLikeOne(_ url: URL) -> Bool {
         url.scheme?.lowercased() == scheme && url.host?.lowercased() == host
     }
@@ -169,7 +163,6 @@ public struct LibsodiumBundleOpener: SealedBundleOpener {
 
     public init() {}
 
-    // Bounds, all applied before any work is done.
     static let supportedVersion = 1
     static let kdfName = "argon2id"
     static let minTime = 1
@@ -303,7 +296,6 @@ public struct LibsodiumBundleOpener: SealedBundleOpener {
         return integer
     }
 
-    /// Strict hex: an even number of hex digits and nothing else.
     static func hexDecode(_ text: String) -> [UInt8]? {
         let characters = Array(text.utf8)
         guard characters.count % 2 == 0 else { return nil }
@@ -338,19 +330,13 @@ public struct LibsodiumBundleOpener: SealedBundleOpener {
 
 #if canImport(CryptoKit)
 
-/// A server key that was imported, as a user interface may show it.
 public struct ImportedServerKey: Sendable, Hashable {
-    /// The pump this key was asked for, as the bundle spells a serial.
     public let serial: String
-    /// Which of the pump's eight server-key slots this key belongs in.
     public let slot: Int
-    /// Eight lowercase hex characters of the public half.
     public let fingerprint: String
-    /// What actually holds the private half on this device.
     public let protection: HostKeyProtection
     /// What the user has to be told, because the key arrived as a link.
     public let exposure: SessionExposure
-    /// The pump's six-byte BLE address, when the bundle names one.
     public let address: Data?
 
     public init(
@@ -383,7 +369,6 @@ public struct ServerKeyImport: Sendable {
     /// one the server key goes under.
     public static func keyRef(forSerial serial: String) -> String { "server.\(serial)" }
 
-    /// The pump has eight server-key slots.
     static let slotCount = 8
     static let privateKeyBytes = 32
 
@@ -402,7 +387,6 @@ public struct ServerKeyImport: Sendable {
         }
     }
 
-    /// Files the key under the serial the bundle itself names.
     public func `import`(from link: PendoraSessionLink) throws -> ImportedServerKey {
         try withServerKey(in: link) { privateKey, slot, serial, address in
             try file(privateKey: privateKey, slot: slot, forSerial: serial, address: address)
@@ -439,7 +423,6 @@ public struct ServerKeyImport: Sendable {
         )
     }
 
-    /// The store-and-confirm half, with the key in exactly one buffer.
     private func file(privateKey: [UInt8], slot: Int, forSerial serial: String, address: Data?) throws -> ImportedServerKey {
         let ref = Self.keyRef(forSerial: serial)
         var keyData = Data(privateKey)
@@ -455,7 +438,6 @@ public struct ServerKeyImport: Sendable {
             throw ServerKeyImportError.couldNotStore
         }
 
-        // Read the public half back out of the keystore.
         let storedPublic: Data
         do {
             storedPublic = try crypto.publicKey(for: ref)
@@ -494,7 +476,6 @@ public struct ServerKeyImport: Sendable {
             let root = parsed as? [String: Any]
         else { throw ServerKeyImportError.couldNotBeRead }
 
-        // The export wraps the vault in a backup envelope.
         let vault = (root["vault"] as? [String: Any]) ?? root
         // Two shapes in the wild: a record keyed by serial, and
         // `SecureExport`'s array of sessions, where the serial is inside each
@@ -510,7 +491,6 @@ public struct ServerKeyImport: Sendable {
         }
         let vaultKey = vault["serverKey"] as? [String: Any]
 
-        // Sorted: a bundle must resolve the same way every time.
         let serials = sessions.keys.sorted()
         let withOwnKey = serials.filter {
             (sessions[$0] as? [String: Any])?["serverKey"] is [String: Any]

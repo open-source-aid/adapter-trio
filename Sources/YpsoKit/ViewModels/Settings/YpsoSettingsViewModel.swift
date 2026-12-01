@@ -4,13 +4,6 @@ import SwiftUI
 
 /// The settings screen's state: what the pump last said, and the one
 /// destructive action this driver has.
-///
-/// The other kits' settings screens offer rather more — suspend, resume,
-/// manual temp basal, insulin type, time sync. None of those are here yet,
-/// and the reason is not taste: the delivery commands belong to the LoopKit
-/// `PumpManager` the app adapter owns, and that is being written separately.
-/// What this screen does offer is everything that can be answered from the
-/// host alone: status, and removing the pairing.
 @MainActor public final class YpsoSettingsViewModel: ObservableObject {
     @Published public private(set) var snapshot: YpsoPumpSnapshot
     @Published public var isConfirmingUnpair = false
@@ -42,7 +35,6 @@ import SwiftUI
 
     public var isPaired: Bool { snapshot.isPaired }
 
-    /// How often the pump is polled for its status, in seconds.
     @Published public var statusRefreshInterval: TimeInterval = 10
     public var statusRefreshChoices: [TimeInterval] { pump.statusRefreshChoices }
 
@@ -75,7 +67,6 @@ import SwiftUI
         Task { [pump] in await pump.setBasalFallbackCycles(count) }
     }
 
-    /// Reading the pump's whole log, or what the last read found.
     @Published public var logSync: String?
 
     public func syncPumpLog() {
@@ -86,8 +77,6 @@ import SwiftUI
         }
     }
 
-    /// What to say when there is no pairing. Said plainly, in one line, in
-    /// place of a screen of empty rows.
     public var unpairedStatement: String {
         String(
             localized: """
@@ -141,7 +130,6 @@ import SwiftUI
     }
 
     /// The pump may have delivered something and cannot say whether it did.
-    /// Shown as a warning because the rule is that nothing retries on it.
     public var deliveryIsUncertain: Bool { snapshot.status?.deliveryUncertain ?? false }
 
     public var deliveryUncertainWarning: String {

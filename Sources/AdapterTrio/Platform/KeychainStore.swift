@@ -3,7 +3,6 @@ import Foundation
 #if canImport(Security)
 import Security
 
-/// Why a keychain operation did not do what it said.
 public enum KeychainError: Error, Hashable, Sendable, CustomStringConvertible {
     /// The raw `OSStatus`, kept so a caller can tell
     /// `errSecMissingEntitlement` from a real failure.
@@ -36,7 +35,6 @@ public enum KeychainError: Error, Hashable, Sendable, CustomStringConvertible {
 /// Thin wrapper over `SecItem*` for generic-password items.
 struct KeychainItems: Sendable {
     let service: String
-    /// Off only in tests that have to use the file-based keychain.
     let useDataProtectionKeychain: Bool
 
     private func baseQuery(_ account: String) -> [String: Any] {
@@ -70,7 +68,6 @@ struct KeychainItems: Sendable {
         }
     }
 
-    /// Writes, and only returns once the value is in the keychain.
     func write(
         _ bytes: Data,
         account: String,
@@ -130,7 +127,6 @@ public struct KeychainStore: SecureStore {
         "org.nightscout.PumpHostKit.\(namespace)"
     }
 
-    /// The stable string a slot is filed under.
     static func key(for slot: Slot) -> String {
         switch slot {
         case .session: return "session"
@@ -174,7 +170,6 @@ public struct KeychainStore: SecureStore {
         try items.delete(Self.key(for: slot))
     }
 
-    /// Remove every slot this namespace owns.
     public func eraseAll(declaredIn info: DriverInfo) throws {
         for declaration in info.slots {
             try items.delete(Self.key(for: declaration.slot))

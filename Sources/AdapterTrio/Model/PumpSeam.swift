@@ -1,6 +1,5 @@
 import Foundation
 
-/// One advertisement a linked driver claimed, ready to be listed.
 public struct DiscoveredPump: Sendable, Identifiable, Hashable {
     public let advertisement: Advertisement
     public let match: DriverMatch
@@ -22,7 +21,6 @@ public struct DiscoveredPump: Sendable, Identifiable, Hashable {
     public var variantName: String { match.variant.name }
 }
 
-/// Where a candidate pairing came from.
 public enum SessionImportSource: Sendable, Hashable {
     case link(URL)
     case file(URL)

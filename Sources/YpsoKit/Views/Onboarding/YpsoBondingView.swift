@@ -2,13 +2,6 @@ import AdapterTrio
 import SwiftUI
 
 /// Step two: let iOS pair with the pump.
-///
-/// This screen cannot collect the code and does not pretend to. iOS draws the
-/// passkey dialog itself, over whatever is on screen, as soon as the pump
-/// demands an encrypted connection — there is no API that hands an app the
-/// number, and none that tells it the sheet went up. So what is here is
-/// instructions and state: look at the pump, type what it shows, and then
-/// read what the link did.
 public struct YpsoBondingView: View {
     @ObservedObject var viewModel: YpsoBondingViewModel
 
@@ -84,8 +77,7 @@ public struct YpsoBondingView: View {
 
                 // iOS cannot be asked whether this phone is already paired
                 // with the pump, so a pump that was paired long ago looks
-                // exactly like one that never was. This is the way past that,
-                // and it is offered for `.unknown` only.
+                // exactly like one that never was.
                 if viewModel.canContinueUnconfirmed {
                     Button {
                         viewModel.continueUnconfirmed()

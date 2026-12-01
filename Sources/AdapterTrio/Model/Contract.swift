@@ -55,10 +55,8 @@ public extension Command {
     /// `Command` the host made up could carry an unmappable value.
     var kind: CommandKind? { try? commandKind(command: self) }
 
-    /// A command that can only ever reduce delivery.
     var isStopPath: Bool { (try? commandIsStopPath(command: self)) ?? false }
 
-    /// A command that can increase delivery.
     var deliversInsulin: Bool { (try? commandDeliversInsulin(command: self)) ?? false }
 }
 
@@ -75,7 +73,6 @@ public extension DriverInfo {
         gattEntry(service: service, characteristic: characteristic) != nil
     }
 
-    /// The class a slot was declared with, or nil if it was never declared.
     func declaredClass(of slot: Slot) -> Class? {
         slots.first { $0.slot == slot }?.class
     }
@@ -86,7 +83,6 @@ public extension DriverInfo {
         features.first { $0.name == name }?.enabled ?? false
     }
 
-    /// The characteristics the driver named, by its own names.
     func characteristics(named names: Set<String>) -> Set<Uuid> {
         Set(gatt.filter { names.contains($0.name) }.map(\.characteristic))
     }
@@ -128,7 +124,6 @@ public extension Data {
 public typealias PumpNotification = OsaidBindings.Notification
 
 public extension BleResult {
-    /// Redacted: byte counts and status codes, never payloads.
     var transcriptLine: String {
         switch self {
         case .done: return "done"

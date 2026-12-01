@@ -14,7 +14,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
     /// The `os_log` subsystem the host transcript goes to.
     public static let logSubsystem = "org.opensourceaid.pumphost"
 
-    /// Where the transcript lands on disk, beside the app's own logs.
     public static let transcriptURL: URL = FileManager.default
         .urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("logs/pumphost.log")
@@ -67,7 +66,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
     var cachedStatus: PumpManagerStatus
     var pairingState: PumpPairingState
     var capability: DeliveryCapability
-    /// The device's own grid, once it has reported one.
     var limits: Limits?
     var capabilities: Capabilities?
     weak var delegate: PumpManagerDelegate?
@@ -76,13 +74,10 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
 
     // The setup screens' half of `PumpUIDriver`.
     var environment: any PumpSetupEnvironment
-    /// Where the engine last said it was.
     var engineState: EngineState = .loading
     /// The last `PumpStatus` the pump reported, as reported.
     var lastPumpStatus: PumpStatus?
-    /// The pump's own basal rate, as last written to the log.
     var loggedPumpBasalMilliunitsPerHour: UInt32??
-    /// When the host last got an answer out of the pump.
     var lastCommunication: Date?
     var snapshotContinuations: [UUID: AsyncStream<PumpSnapshot>.Continuation] = [:]
     /// What the *stored* session says, when that has changed under a running
@@ -200,20 +195,15 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
     /// nothing else.
     public var storageNamespace: String { lock.withLock { state.storageNamespace } }
 
-    /// The history sync running right now, if one is.
     var historyTask: Task<Void, Never>?
-    /// Whether a full read of the pump's own log is under way.
     var logScanRunning = false
 
-    /// The address binding in flight, so concurrent commands share one scan.
     private var bindTask: Task<Void, Never>?
 
     private var pollTask: Task<Void, Never>?
 
-    /// Fired once when a delivering command first reports progress.
     var deliveryStartedHook: (@Sendable () -> Void)?
 
-    /// Set while the user's own cancellation is in flight.
     var isCancelling = false
 
     /// Answers a caller exactly once, whichever comes first: the pump
@@ -235,7 +225,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
         set { store { $0.statusRefreshInterval = max(5, newValue) } }
     }
 
-    /// The choices offered in the pump's settings.
     public static let statusRefreshChoices: [TimeInterval] = [5, 10, 30, 60, 300]
 
     public struct HistorySyncState: Sendable, Equatable {
@@ -243,7 +232,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
         public let steps: Int
     }
 
-    /// Wait for the background history walk.
     func historySyncCompleted(within deadline: TimeInterval = 5) async {
         let until = Date().addingTimeInterval(deadline)
         while Date() < until {
@@ -293,7 +281,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
         // and a namespace that changed when the serial arrived would leave
         // the pairing that was just imported in a store nothing reads again.
         let namespace = state.storageNamespace
-        // Handed back so a relaunch connects straight away.
         var known: [Address: UUID] = [:]
         if let address = state.pumpAddress, let identifier = state.peripheralIdentifier {
             known[address] = identifier
@@ -334,7 +321,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
 
     // MARK: - Lifecycle
 
-    /// Start the host loop and let the engine settle.
     public func start() {
         Self.deviceLogSink = { [weak self] line in self?.log(level: 1, line: line) }
         let session = session
@@ -351,7 +337,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
         }
     }
 
-    /// Re-read the pump's status on its own cadence.
     func startPolling() {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
@@ -449,10 +434,8 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
         applyEngineState(await session.currentEngineState())
     }
 
-    /// The pairing state, for a screen that has to say why nothing works yet.
     public var pumpPairingState: PumpPairingState { lock.withLock { pairingState } }
 
-    /// What this build can be asked to do.
     public var deliveryCapability: DeliveryCapability { lock.withLock { capability } }
 
     public var isOnboarded: Bool { lock.withLock { pairingState.isPaired } }
@@ -474,7 +457,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
 
     public var pluginIdentifier: String { Self.pluginIdentifier }
 
-    /// No contact since the last sync deadline.
     public var inSignalLoss: Bool { lock.withLock { state.lastSync } == nil }
 
     /// A pump this manager cannot command: not paired, or the engine rejected
@@ -542,13 +524,11 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
             .map(TrioInsulin.loopKitUnitsPerHour(milliunitsPerHour:))
     }
 
-    /// The device's own rate grid, unfiltered.
     public var supportedScheduledBasalRates: [Double] {
         guard let limits = lock.withLock({ self.limits }) else { return DeviceGrid.basalRates(nominalBasal) }
         return DeviceGrid.basalRates(limits.basal)
     }
 
-    /// The window Loop sets every temp basal over.
     static let loopTempBasalWindow: UInt64 = 30 * 60
 
     /// `Bounds::floor`, which is the rule for Trio and Loop. Never `nearest`:

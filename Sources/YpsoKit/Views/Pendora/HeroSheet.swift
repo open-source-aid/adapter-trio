@@ -61,14 +61,15 @@ extension EnvironmentValues {
     }
 }
 
-/// The dim, the card at the bottom and the hero centred over the card's top edge.
+/// The dim, the card at the bottom and the hero centred over the card's top
+/// edge.
 public struct HeroSheetFrame<Hero: View, Content: View>: View {
     var overhang: CGFloat?
     var bottomInset: CGFloat = 0
     var heroGap: CGFloat = DeviceSheet.heroToCard
-    /// False locks the sheet open: a step in flight a stray tap must not close.
+    /// False locks the sheet open: a step in flight a stray tap must not
+    /// close.
     var dismissable = true
-    /// Hold the sheet at least this fraction of the available height.
     var minFraction: CGFloat?
     let onClose: () -> Void
     @ViewBuilder var hero: () -> Hero

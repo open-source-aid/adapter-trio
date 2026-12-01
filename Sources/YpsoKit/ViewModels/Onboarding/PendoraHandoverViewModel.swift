@@ -2,25 +2,20 @@ import Foundation
 import AdapterTrio
 import SwiftUI
 
-/// What a Pendora hand-over link means for this phone.
 public enum PendoraKind: Equatable, Sendable {
-    /// No pump set up yet.
     case add
-    /// A different pump is set up; switch to this one.
     case replace
-    /// This pump is set up and a key is already filed for it.
     case alreadyAdded
     /// This pump is set up but has no usable key yet.
     case update
 }
 
-/// A hand-over link that has arrived and is proposing to pair the pump it carries.
-/// Nothing is consumed until the person confirms.
+/// A hand-over link that has arrived and is proposing to pair the pump it
+/// carries.
 public struct PendoraDecision: Identifiable, Equatable, Sendable {
     public let id = UUID()
     public let serial: String
     public let kind: PendoraKind
-    /// The pump this phone is already set up for, when there is one.
     public let currentSerial: String?
 
     public init(serial: String, kind: PendoraKind, currentSerial: String? = nil) {
@@ -65,7 +60,6 @@ public struct PendoraDecision: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Where the offline key exchange stands.
 public enum PendoraHandoverStatus: Equatable, Sendable {
     case idle
     case working
@@ -75,7 +69,6 @@ public enum PendoraHandoverStatus: Equatable, Sendable {
     case failed(String, canRetry: Bool)
 }
 
-/// What the drawer shows: a proposal, or a link that could not be read.
 public enum PendoraPrompt: Identifiable, Equatable, Sendable {
     case confirm(PendoraDecision)
     case refused(String)
@@ -93,7 +86,8 @@ public enum PendoraPrompt: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The hand-over drawer's state: inspect the link, propose, then file the key and pair.
+/// The hand-over drawer's state: inspect the link, propose, then file the key
+/// and pair.
 @MainActor public final class PendoraHandoverViewModel: ObservableObject {
     @Published public private(set) var prompt: PendoraPrompt?
     @Published public private(set) var status: PendoraHandoverStatus = .idle
@@ -109,13 +103,10 @@ public enum PendoraPrompt: Identifiable, Equatable, Sendable {
         self.onPaired = onPaired
     }
 
-    /// True while the drawer is in its setting-up phase.
     public var settingUp: Bool { status != .idle }
-    /// Locked only while the exchange is in flight.
     public var locked: Bool { status == .working }
 
-    /// A `pendora://session` link the operating system handed over. The link is held,
-    /// not spent: it is inspected so the drawer can name the pump first.
+    /// A `pendora://session` link the operating system handed over.
     public func accept(link url: URL) {
         guard task == nil || status == .idle else { return }
         link = url
@@ -143,7 +134,6 @@ public enum PendoraPrompt: Identifiable, Equatable, Sendable {
         return snapshot.isPaired && readiness.serverKey == .present ? .alreadyAdded : .update
     }
 
-    /// File the key the link carries and pair the pump. The link is spent here.
     public func confirm() {
         guard let url = link, status == .idle else { return }
         link = nil
@@ -174,7 +164,6 @@ public enum PendoraPrompt: Identifiable, Equatable, Sendable {
         }
     }
 
-    /// Try the exchange again. The key is already filed, so only the pairing runs.
     public func retry() {
         guard case .failed(_, true) = status else { return }
         status = .working
@@ -194,12 +183,14 @@ public enum PendoraPrompt: Identifiable, Equatable, Sendable {
         case let .refused(reason):
             status = .failed(text(for: reason), canRetry: true)
         case let .failed(reason):
-            // The trace says where it stopped, which the reason alone does not.
+            // The trace says where it stopped, which the reason alone does
+            // not.
             let trace = (await pump.lastPairingTrace()).suffix(10).joined(separator: "\n")
             let detail = trace.isEmpty ? "" : "\n\n" + trace
             status = .failed(text(for: reason) + detail, canRetry: true)
         case .unresolved:
-            // The pump may already hold the new key: never offer a one-tap retry.
+            // The pump may already hold the new key: never offer a one-tap
+            // retry.
             status = .failed(
                 String(
                     localized: "No answer came back, and the pump may already hold the new key. Reconnect to the pump to see where it stands.",
@@ -211,7 +202,6 @@ public enum PendoraPrompt: Identifiable, Equatable, Sendable {
         }
     }
 
-    /// Close the drawer. Refused while the exchange is in flight.
     public func cancel() {
         guard !locked else { return }
         link = nil

@@ -30,14 +30,12 @@ public struct DeliveryCapability: Sendable, Equatable {
         .bolus, .rateBolus, .tempBasal, .extendedBolus, .setBasalProfile, .resume
     ]
 
-    /// Can this build start delivery at all?
     public var canDeliver: Bool { commands.contains(.bolus) || commands.contains(.tempBasal) }
 
     /// Stopping must work when starting does not, so these are checked
     /// separately and are expected to survive a `delivery`-off build.
     public var canStop: Bool { commands.contains(.suspend) || commands.contains(.cancelTempBasal) }
 
-    /// Why this command would not be submitted, or nil if it would be.
     public func refusalReason(for kind: CommandKind) -> TrioPumpAdapterError? {
         if commands.contains(kind) { return nil }
         if Self.deliveringCommands.contains(kind), !deliveryFeature {
@@ -49,14 +47,11 @@ public struct DeliveryCapability: Sendable, Equatable {
     public func supports(_ kind: CommandKind) -> Bool { commands.contains(kind) }
 }
 
-/// Whether there is a session, which is a first-class state and not an error.
 public enum PumpPairingState: Sendable, Equatable {
-    /// The engine has not finished reading its slots yet.
     case loading
     case unpaired
     case pairing
     case paired
-    /// A session exists but the device rejected its key.
     case keyRejected
     case unknown
 

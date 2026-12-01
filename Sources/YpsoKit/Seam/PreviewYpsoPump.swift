@@ -2,22 +2,7 @@ import Foundation
 import AdapterTrio
 
 // A conformer with no pump behind it.
-//
-// This is what the previews and the unit tests drive, and it is the only
-// implementation of the seam in this package. It answers from values handed
-// to it at construction: no radio, no keychain, no engine.
-//
-// ## The fixture rule
-//
-// No fixture here holds key material, and none ever should. There is no
-// session blob, no password, no private key and no link. The types this seam
-// returns — `ImportedSession`, `ImportedServerKey` — are built so that there
-// is no way back to a secret from what they carry, and a fixture that smuggled
-// one in would be a secret checked into git for the sake of a preview.
-// `YpsoKitUITests` asserts that nothing rendered contains the bytes of a test
-// key, which is the same rule enforced from the other end.
 
-/// A pump that does nothing, for previews and tests.
 public final class PreviewYpsoPump: YpsoPumpUIDriver, @unchecked Sendable {
     public let driverInfo: DriverInfo?
     private let discovered: [DiscoveredPump]
@@ -70,11 +55,8 @@ public final class PreviewYpsoPump: YpsoPumpUIDriver, @unchecked Sendable {
 
     // MARK: A link the app is holding
 
-    /// Handed over once, as the seam says. A second call answers nil, which
-    /// is what makes "one link, one import" testable from here.
     public func claimWaitingLink() async -> URL? { links.claim() }
 
-    /// How many times the flow asked for a link.
     public var waitingLinkClaims: Int { links.claims }
 
     // MARK: Scanning
@@ -183,13 +165,6 @@ public final class PreviewYpsoPump: YpsoPumpUIDriver, @unchecked Sendable {
 }
 
 /// What the preview pump was asked to do, kept without being an actor.
-///
-/// `PreviewYpsoPump` is `@unchecked Sendable` and holds only immutable
-/// fixtures; this is the one mutable thing on it, so it carries its own lock
-/// rather than loosening the rule for the whole class.
-///
-/// It holds no secret: a `SessionImportSource` is a URL the operating system
-/// handed over, nothing is decoded here, and nothing in it is ever rendered.
 private final class PairingRecorder: @unchecked Sendable {
     private let lock = NSLock()
     private var attempts = 0
@@ -211,10 +186,6 @@ private final class PairingRecorder: @unchecked Sendable {
 
 /// The one link a preview pump may be holding, and the count of the times it
 /// was asked for.
-///
-/// Lock-guarded for the same reason as `PairingRecorder`. It holds a URL the
-/// operating system would have handed over; nothing here decodes it, renders
-/// it or keeps it after it has been claimed.
 private final class WaitingLink: @unchecked Sendable {
     private let lock = NSLock()
     private var url: URL?
@@ -248,7 +219,6 @@ public extension PreviewYpsoPump {
         )
     }
 
-    /// The common first visit: everything but the key.
     static var missingServerKey: YpsoPairingReadiness {
         YpsoPairingReadiness(
             hasSelectedPump: true,
@@ -259,7 +229,6 @@ public extension PreviewYpsoPump {
         )
     }
 
-    /// No pairing record, so no serial and no authorization password.
     static var missingPairingRecord: YpsoPairingReadiness {
         YpsoPairingReadiness(
             hasSelectedPump: true,
@@ -270,7 +239,6 @@ public extension PreviewYpsoPump {
         )
     }
 
-    /// Bonded state iOS reported as failed.
     static var bondingFailed: YpsoPairingReadiness {
         YpsoPairingReadiness(
             hasSelectedPump: true,
@@ -284,7 +252,7 @@ public extension PreviewYpsoPump {
 
 public extension PreviewYpsoPump {
     /// A driver that says what `pump-ypso` says, without needing the bindings
-    /// to have been built. Only the fields a screen reads are filled.
+    /// to have been built.
     static var driverInfoFixture: DriverInfo {
         DriverInfo(
             id: "ypso",
@@ -305,7 +273,7 @@ public extension PreviewYpsoPump {
     }
 
     /// Nothing measurable: a preview renders no limits, and claiming figures
-    /// here would be inventing them. The family facts are the only honest part.
+    /// here would be inventing them.
     static var nominalFixture: Nominal {
         Nominal(
             limits: NominalLimits(
@@ -357,9 +325,6 @@ public extension PreviewYpsoPump {
         ]
     }
 
-    /// An imported pairing. Carries a serial, an address and the leading byte
-    /// of each credential code — a probe letter, not a credential — and that
-    /// is all `ImportedSession` can carry.
     static var sessionFixture: ImportedSession {
         ImportedSession(
             serial: 10_045_678,
@@ -384,8 +349,6 @@ public extension PreviewYpsoPump {
         )
     }
 
-    /// A filed server key. The fingerprint is eight hex characters of the
-    /// *public* half, which is what Pendora shows for comparison.
     static var serverKeyFixture: ImportedServerKey {
         ImportedServerKey(
             serial: "10045678",
@@ -393,8 +356,7 @@ public extension PreviewYpsoPump {
             fingerprint: "9f1c04be",
             protection: .secureEnclaveSealed,
             // A real transfer names the pump's address — it is what the
-            // hand-over adopts the pump by. A fixture without one describes a
-            // bundle that cannot occur, and hides the path that uses it.
+            // hand-over adopts the pump by.
             address: Data([0xEC, 0x2A, 0xF0, 0x00, 0xAE, 0x0E])
         )
     }

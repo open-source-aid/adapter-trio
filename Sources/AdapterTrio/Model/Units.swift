@@ -53,7 +53,6 @@ public extension Array where Element == BasalSegment {
         return zip(self, dropFirst()).allSatisfy { $0.startSecs < $1.startSecs }
     }
 
-    /// The scheduled rate at an offset from midnight.
     func basalRate(atSecondsFromMidnight offset: UInt64) -> UInt32? {
         last { $0.startSecs <= offset }?.milliunitsPerHour ?? first?.milliunitsPerHour
     }
@@ -62,7 +61,6 @@ public extension Array where Element == BasalSegment {
 // MARK: - The pump's own clock
 
 public enum PumpClock {
-    /// The pump keeps local time.
     public static func utcMillis(localSeconds: UInt64, utcOffsetSecs: Int32) -> UInt64 {
         let shifted = Int64(localSeconds) - Int64(utcOffsetSecs)
         return UInt64(Swift.max(0, shifted)) * 1000

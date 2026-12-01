@@ -392,7 +392,6 @@ public extension TrioPumpManager {
         }
     }
 
-    /// Put the pump's clock to the app's, at most hourly.
     func syncClockIfDue(session: PumpHostSession, status: CommandResult?) async {
         guard deliveryCapability.supports(.syncClock) else { return }
         let snapshot = currentSnapshot()
@@ -424,7 +423,6 @@ public extension TrioPumpManager {
         }
     }
 
-    /// Read history and report what it found, unless that is already running.
     func syncHistoryIfIdle(session: PumpHostSession) {
         guard deliveryCapability.supports(.readHistory) else { return }
         let started: Bool = lock.withLock {
@@ -440,7 +438,6 @@ public extension TrioPumpManager {
         guard started else { return }
     }
 
-    /// Read the pump's event log right through, for the pump log alone.
     public func scanPumpLog() async -> String {
         guard deliveryCapability.supports(.readHistory) else {
             return String(localized: "This pump does not serve its log.")

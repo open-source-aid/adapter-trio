@@ -1,11 +1,9 @@
 import Foundation
 import AdapterTrio
 
-// Turning the host's model into rows. One place, so that two screens cannot
-// round the same reservoir differently.
+// Turning the host's model into rows.
 
 enum YpsoFormat {
-    /// Milliunits as units, to one decimal: the grid the pump itself uses.
     static func units(milliunits: UInt32) -> String {
         let value = Decimal(milliunits) / 1000
         return "\(unitFormatter.string(from: value as NSDecimalNumber) ?? "—") U"
@@ -33,8 +31,6 @@ enum YpsoFormat {
         return formatter
     }()
 
-    /// A placeholder for a value the pump has not reported. Not "0", which
-    /// would be a reading.
     static var noValue: String {
         String(localized: "Not reported", bundle: .module, comment: "A value the pump has not sent")
     }

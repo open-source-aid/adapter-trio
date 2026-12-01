@@ -2,15 +2,12 @@ import Foundation
 
 // The four things an engine needs from the outside world.
 
-/// Performs Bluetooth work for the engine.
 public protocol BleTransport: Sendable {
     func perform(_ op: BleOp) async -> BleResult
 
-    /// Notifications pushed by the peripheral, in arrival order.
     var notifications: AsyncStream<PumpNotification> { get }
 }
 
-/// Persists driver state.
 public protocol SecureStore: Sendable {
     func store(_ bytes: Data, slot: Slot, class: Class) async throws
     func load(slot: Slot) async throws -> Data?
@@ -27,11 +24,9 @@ public protocol CryptoProvider: Sendable {
     /// The 32-byte public half of the host-held key `key` names, created on
     /// first use and stable afterwards.
     func publicKey(for key: String) throws -> Data
-    /// Cryptographically secure bytes.
     func random(length: Int) -> Data
 }
 
-/// Everything the host needs, in one bag.
 public struct HostServices: Sendable {
     public let ble: any BleTransport
     public let store: any SecureStore

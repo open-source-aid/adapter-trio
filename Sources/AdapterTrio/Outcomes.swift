@@ -3,27 +3,19 @@ import Foundation
 
 // How a command ends, and what LoopKit is told about it.
 
-/// What this adapter could not do, in words a Trio screen can act on.
 public enum TrioPumpAdapterError: LocalizedError, Equatable {
     /// There is no session: the state a fresh install is in until a pairing
     /// is imported or one is made with `Command.pair` — not a fault.
     case notPaired
-    /// The driver was built without the feature this command needs.
     case notBuilt(CommandKind)
-    /// The device cannot do this at all, in any build.
     case unsupported(CommandKind)
-    /// The engine refused before sending anything.
     case refused(Refusal)
-    /// The command failed in a way known not to have taken effect.
     case failed(Failure)
-    /// The host stopped the engine for breaking the driver contract.
     case hostViolation(String)
     /// A percent rate with no profile to resolve it against, or a profile
     /// request before one has been read.
     case noActiveBasalProfile
-    /// Nothing the device supports is at or below what was asked for.
     case belowSupportedMinimum
-    /// The driver is not linked into this build of the bindings.
     case driverNotLinked
 
     /// Whether the same request may be sent again without risking a double
@@ -124,17 +116,12 @@ public enum TrioPumpAdapterError: LocalizedError, Equatable {
     }
 }
 
-/// The end of one command, as the host reported it.
 public enum CommandResult: Equatable, Sendable {
     case completed(Report)
-    /// Done, but not exactly as asked.
     case approximated(Approximation)
-    /// Nothing was sent.
     case refused(Refusal)
-    /// Something was sent and the result is not known.
     case uncertain
     case failed(Failure)
-    /// The adapter never submitted it, and says why.
     case notSubmitted(TrioPumpAdapterError)
 
     public init(outcome: Outcome) {
@@ -183,7 +170,6 @@ public enum CommandResult: Equatable, Sendable {
         }
     }
 
-    /// The error LoopKit is given, or nil on success.
     public var pumpManagerError: PumpManagerError? {
         switch self {
         case .approximated,

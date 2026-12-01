@@ -11,7 +11,6 @@ import Security
 // What actually protects a host-held private key on this device — stated
 // precisely, because the answer is not the one people expect.
 
-/// What is known to protect a host-held private key at rest.
 public enum HostKeyProtection: Sendable, Hashable, CustomStringConvertible {
     /// Data-protection keychain, `AfterFirstUnlockThisDeviceOnly`, not
     /// synchronisable — **and** the stored bytes are sealed under a
@@ -26,10 +25,8 @@ public enum HostKeyProtection: Sendable, Hashable, CustomStringConvertible {
     /// The macOS file keychain, which does not honour `kSecAttrAccessible`.
     case fileKeychain
 
-    /// Process memory, lost at exit.
     case memoryOnly
 
-    /// Whether the key is bound to this one device and kept off every backup.
     public var isDeviceBound: Bool {
         switch self {
         case .secureEnclaveSealed, .dataProtectionKeychain: return true

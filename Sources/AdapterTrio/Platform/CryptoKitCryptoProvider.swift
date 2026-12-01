@@ -25,7 +25,6 @@ public protocol CryptoKeyStore: Sendable {
     /// Whether `name` is already held, without reading it.
     func contains(name: String) -> Bool
 
-    /// What is known to protect these keys at rest.
     var protection: HostKeyProtection { get }
 }
 
@@ -53,7 +52,6 @@ public struct KeychainKeyStore: CryptoKeyStore {
     private let lock = NSLock()
     public let protection: HostKeyProtection
 
-    /// The account the Secure Enclave handle is filed under.
     static let enclaveHandleName = "enclave.p256.handle"
 
     #if canImport(CryptoKit) && !os(watchOS)
@@ -184,7 +182,6 @@ public final class InMemoryCryptoKeyStore: CryptoKeyStore, @unchecked Sendable {
     }
 }
 
-/// Overwrite a scratch buffer we are done with.
 func zero(_ bytes: inout [UInt8]) {
     bytes.withUnsafeMutableBytes { buffer in
         guard let base = buffer.baseAddress else { return }
@@ -216,7 +213,6 @@ public enum CryptoProviderError: Error, Hashable, Sendable, CustomStringConverti
 /// The real `CryptoProvider`: AES-GCM for wrapping, X25519 for agreement, and
 /// a CSPRNG for randomness.
 public struct CryptoKitCryptoProvider: CryptoProvider {
-    /// The account the AES wrapping key is filed under.
     static let wrappingKeyName = "wrap.aes256"
     private static let wrappingKeyBytes = 32
     private static let agreementKeyBytes = 32
@@ -288,7 +284,6 @@ public struct CryptoKitCryptoProvider: CryptoProvider {
         try agreementKey(ref).publicKey.rawRepresentation
     }
 
-    /// What protects the private halves this provider holds.
     public var keyProtection: HostKeyProtection { keys.protection }
 
     /// Whether a private key is already held for `ref`, without creating one.
@@ -326,7 +321,6 @@ public struct CryptoKitCryptoProvider: CryptoProvider {
 
     // MARK: Randomness
 
-    /// Cryptographically secure bytes.
     public func random(length: Int) -> Data {
         Data(secureRandomBytes(length))
     }

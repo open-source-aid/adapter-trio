@@ -1,13 +1,9 @@
 import Foundation
 
-/// Watching a link that is up, so a command is not what discovers it is not.
 public struct LinkSupervisor {
-    /// What the transport should do now.
     public enum Decision: Equatable {
         case wait
-        /// Ask the link for a sign of life.
         case probe
-        /// Take the link down.
         case drop(Reason)
     }
 
@@ -15,14 +11,11 @@ public struct LinkSupervisor {
     public enum Reason: Equatable {
         /// A probe went out and nothing came back before the next was due.
         case probeUnanswered
-        /// The probe came back as an error.
         case probeFailed
-        /// The link has been up longer than it is kept.
         case tooOld
     }
 
     public struct Settings: Equatable, Sendable {
-        /// How often an idle link is probed.
         public var probeInterval: TimeInterval?
         /// How long a link is kept before it is replaced on purpose.
         public var maximumAge: TimeInterval?
@@ -50,7 +43,6 @@ public struct LinkSupervisor {
         self.settings = settings
     }
 
-    /// Whether anything is being watched at all.
     public var isWatching: Bool { settings.probeInterval != nil || settings.maximumAge != nil }
 
     /// A link came up and is usable — after discovery, not at connect.

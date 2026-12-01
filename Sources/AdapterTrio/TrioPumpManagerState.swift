@@ -1,12 +1,10 @@
 import Foundation
 @preconcurrency import LoopKit
 
-/// Everything the adapter remembers across launches.
 public struct TrioPumpManagerState: Sendable, Equatable {
     public var pumpSerial: String?
     public var pumpFirmware: String?
     public var pumpAddress: Data?
-    /// The driver variant this pump matched.
     public var variantId: String?
 
     /// The keychain namespace every secret about this pump is filed under:
@@ -20,17 +18,14 @@ public struct TrioPumpManagerState: Sendable, Equatable {
     public var lastSync: Date?
     /// How far delivery is accounted for, as last published to LoopKit.
     public var lastReconciliation: Date?
-    /// The highest history sequence already handed to Trio.
     public var lastHistorySequence: UInt32
 
     public struct CommandedDose: Sendable, Equatable {
-        /// The dose's identity for its whole life.
         public var identifier: String
         public var startDate: Date
         public var requestedMilliunits: UInt32
         public var deliveredMilliunits: UInt32
         public var automatic: Bool
-        /// Nil while the pump may still be delivering it.
         public var finishedDate: Date?
 
         public init(
@@ -51,14 +46,11 @@ public struct TrioPumpManagerState: Sendable, Equatable {
 
         public var isInFlight: Bool { finishedDate == nil }
 
-        /// The bytes the identity travels in.
         public var raw: Data { Data(identifier.utf8) }
     }
 
-    /// Every dose this adapter commanded recently, delivering or finished.
     public var commandedDoses: [CommandedDose]
 
-    /// Every temp basal this adapter commanded recently, running or over.
     public var commandedTempBasals: [CommandedTempBasal]
 
     /// The commanded temp basal still running at `date`, if any.
@@ -82,13 +74,10 @@ public struct TrioPumpManagerState: Sendable, Equatable {
         }
     }
 
-    /// The dose the pump may still be delivering, if any.
     public var inFlightDose: CommandedDose? { commandedDoses.first { $0.isInFlight } }
 
-    /// When this adapter began keeping the record above.
     public var doseRecordStart: Date?
 
-    /// When the pump's clock was last put to the app's.
     public var lastClockSync: Date?
 
     /// The CoreBluetooth identifier the pump's address resolved to, so a
@@ -99,7 +88,6 @@ public struct TrioPumpManagerState: Sendable, Equatable {
     /// loop.
     public var statusRefreshInterval: TimeInterval = 10
 
-    /// The profile the pump is running, as last read.
     public var basalProfile: [BasalSegment]
 
     /// Latched by an `Outcome.unknown` and cleared only by a status read that
@@ -141,7 +129,6 @@ public struct TrioPumpManagerState: Sendable, Equatable {
         self.reservoirCapacityMilliunits = reservoirCapacityMilliunits
     }
 
-    /// One per pairing, and never derived from anything the pump says.
     static func mintNamespace() -> String { "pump." + UUID().uuidString }
 
     /// A fresh dose identity, scoped to this pump's own namespace so two
@@ -270,7 +257,6 @@ public extension TrioPumpManagerState {
     }
 }
 
-/// What the adapter offers before the device has told it anything.
 public enum TrioPumpAdapterDefaults {
     /// 0.05 U steps to 30 U.
     public static let bolusVolumes: [Double] = stride(from: 0.05, through: 30.0, by: 0.05).map { $0 }

@@ -23,7 +23,6 @@ public protocol PumpEngine: AnyObject, Sendable {
     /// (E9).
     func handleNotification(notification: PumpNotification)
 
-    /// Next unit of work, or nil when the engine is settled.
     func pollAction() -> Action?
 
     /// Drain these before every `pollAction`.

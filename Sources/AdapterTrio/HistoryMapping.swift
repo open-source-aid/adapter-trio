@@ -2,7 +2,6 @@ import Foundation
 import HealthKit
 @preconcurrency import LoopKit
 
-/// Turning the engine's history into the events Trio stores.
 public enum HistoryMapping {
     public static func syncIdentifier(serial: String, sequence: UInt32) -> String {
         historySyncId(serial: serial, sequence: sequence)
@@ -16,7 +15,6 @@ public enum HistoryMapping {
         Date(timeIntervalSince1970: Double(entry.unixMillis) / 1000)
     }
 
-    /// Every entry the engine reported, as LoopKit pump events.
     public static func newPumpEvents(
         from entries: [HistoryEntry],
         serial: String,
@@ -202,7 +200,6 @@ public enum HistoryMapping {
         }
     }
 
-    /// What the alarm was, in the history row's own title.
     public static func title(forAlarm alarm: Alarm) -> String {
         switch alarm.kind {
         case .occlusion: return String(localized: "Occlusion", comment: "Pump alarm")
@@ -282,7 +279,6 @@ extension HKUnit {
 }
 
 public extension HistoryEntry {
-    /// Whether the pump will still rewrite this record.
     var isStillRunning: Bool {
         switch event {
         case let .bolus(_, _, _, _, _, inProgress, _): return inProgress

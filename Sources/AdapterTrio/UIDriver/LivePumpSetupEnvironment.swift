@@ -13,11 +13,9 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
     /// The keystore, for the one question that must be answered without
     /// writing to it: is a server key already filed for this pump?
     private let crypto: CryptoKitCryptoProvider?
-    /// The app's held link, asked for rather than pushed.
     private let waitingLinks: (@Sendable () -> URL?)?
 
     private let lock = NSLock()
-    /// The pump the user chose, so that bonding knows what to connect to.
     private var selected: DiscoveredPump?
 
     /// - Parameters: - transport: the same transport the host will go on to
@@ -47,7 +45,6 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
 
     // MARK: - Scanning
 
-    /// Advertisements a linked driver claimed, and nothing else.
     public func discoveredPumps() -> AsyncStream<DiscoveredPump> {
         let advertisements = transport.scan(matching: nil)
         let driverId = driverInfo?.id
@@ -88,7 +85,6 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
         transport.bondingStates
     }
 
-    /// Connect, and read an attribute the pump protects.
     public func beginBonding() async {
         let pump = lock.withLock { selected }
         guard let address = pump?.advertisement.address, let characteristic = driverInfo?.gatt.first else { return }
@@ -142,7 +138,6 @@ public final class LivePumpSetupEnvironment: PumpSetupEnvironment, @unchecked Se
 
     // MARK: - Reading a picked file
 
-    /// The bytes of a file the document picker returned.
     private func contents(of url: URL) throws -> Data {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -198,7 +193,6 @@ public final class UnconfiguredSetupEnvironment: PumpSetupEnvironment, Sendable 
         throw ServerKeyImportError.couldNotBeRead
     }
 
-    /// Nothing is stored, so nothing is protected.
     public var keyProtection: HostKeyProtection { get async { .memoryOnly } }
 
     /// There is no keystore to ask, so the answer is "cannot tell" and not

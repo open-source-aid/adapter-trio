@@ -33,7 +33,6 @@ public final class VirtualClock: HostClock, @unchecked Sendable {
         }
     }
 
-    /// Move wall-clock time only, to exercise clock-drift handling.
     public func skewWallClock(by interval: TimeInterval) {
         lock.withLock {
             let delta = Int64(interval * 1000)
@@ -88,7 +87,6 @@ public final class InMemoryStore: SecureStore, @unchecked Sendable {
     public func preload(_ bytes: Data, slot: Slot) { lock.withLock { slots[slot] = bytes } }
 }
 
-/// Deterministic stand-in for the real crypto.
 public struct StubCryptoProvider: CryptoProvider {
     private let fill: UInt8
     public init(fill: UInt8 = 0xAB) { self.fill = fill }
@@ -111,7 +109,6 @@ public struct StubCryptoProvider: CryptoProvider {
         return Data(bytes)
     }
 
-    /// Counting bytes, so a transcript is stable across runs.
     public func random(length: Int) -> Data { Data((0 ..< length).map { UInt8($0 % 256) }) }
 }
 
@@ -127,7 +124,6 @@ public enum Fault: Hashable, Sendable {
 /// positions you pick.
 public protocol SimulatedPeripheral: Sendable {
     func respond(to op: BleOp) -> BleResult
-    /// Anything the device pushes after this operation.
     func notifications(after op: BleOp) -> [PumpNotification]
 }
 
@@ -139,7 +135,6 @@ public final class FaultInjectingTransport: BleTransport, @unchecked Sendable {
 
     /// Fault keyed by how many operations have already been performed.
     public var faultsByStep: [Int: Fault] = [:]
-    /// Fault keyed by the characteristic being written.
     public var faultsByCharacteristic: [Uuid: Fault] = [:]
     public private(set) var log: [BleOp] = []
 

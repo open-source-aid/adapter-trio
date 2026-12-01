@@ -52,7 +52,6 @@ extension TrioPumpManager: PumpUIDriver {
 
     // MARK: - A link the app is holding
 
-    /// Forwarded, and nothing more.
     public func claimWaitingLink() async -> URL? {
         await setupEnvironment.claimWaitingLink()
     }
@@ -199,7 +198,6 @@ extension TrioPumpManager: PumpUIDriver {
         return currentUISnapshot()
     }
 
-    /// The same value, every time anything in it changes.
     public func snapshotUpdates() -> AsyncStream<PumpSnapshot> {
         AsyncStream { continuation in
             let id = addSnapshotContinuation(continuation)

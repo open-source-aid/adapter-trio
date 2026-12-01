@@ -3,17 +3,14 @@ import Foundation
 /// What a driver's setup and settings screens need from the thing that owns
 /// the pump.
 public protocol PumpUIDriver: AnyObject, Sendable {
-    /// nil when no driver for this pump is linked into the build.
     var driverInfo: DriverInfo? { get }
 
     /// A link the app took from the OS before this flow was on screen.
     func claimWaitingLink() async -> URL?
 
-    /// Tearing the stream down stops the scan.
     func discoveredPumps() -> AsyncStream<DiscoveredPump>
     func stopDiscovery() async
     func select(_ pump: DiscoveredPump) async throws
-    /// The pump a transfer names, without a scan.
     func adopt(address: Data, serial: String) async throws
 
     var bondingState: BondingState { get async }
@@ -26,7 +23,6 @@ public protocol PumpUIDriver: AnyObject, Sendable {
     /// what a screen may show. See `refusalText(for:)`.
     func importSession(from source: SessionImportSource) async throws -> ImportedSession
 
-    /// Report the pump a server-key link is for, filing and spending nothing.
     func inspectServerKeyLink(_ link: URL) async throws -> ImportedServerKey
     func importServerKey(from link: URL) async throws -> ImportedServerKey
     var keyProtection: HostKeyProtection { get async }
@@ -53,7 +49,6 @@ public protocol PumpUIDriver: AnyObject, Sendable {
     func setBasalFallbackCycles(_ count: Int) async
     var basalFallbackChoices: [Int] { get }
 
-    /// Minutes, and delivery waits behind it.
     func syncPumpLog() async -> String
 
     func snapshot() async -> PumpSnapshot

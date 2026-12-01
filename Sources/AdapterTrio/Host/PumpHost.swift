@@ -2,9 +2,7 @@ import Foundation
 
 /// Something the engine did that the host will not let through.
 public enum Violation: Error, Hashable, Sendable, CustomStringConvertible {
-    /// A write that timed out was sent again.
     case resentAfterTimeout(characteristic: Uuid, bytes: Int)
-    /// The engine rejected a completion quoting the id it had just asked for.
     case completionRejected(String)
     /// The engine kept asking for work past the step budget.
     case neverSettled(afterSteps: Int)
@@ -14,7 +12,6 @@ public enum Violation: Error, Hashable, Sendable, CustomStringConvertible {
     /// Subscribed to a characteristic declared without `notify` (guideline
     /// 04, rule E9).
     case undeclaredSubscription(service: Uuid, characteristic: Uuid)
-    /// Asked for a storage slot the driver never declared.
     case unannouncedSlot(Slot)
     /// Issued a command the driver's own `DriverInfo` says it does not
     /// support.
@@ -88,7 +85,6 @@ public actor PumpHost {
 
     deinit { notificationTask?.cancel() }
 
-    /// Start forwarding peripheral notifications into the engine.
     public func start() {
         guard notificationTask == nil else { return }
         let stream = services.ble.notifications
@@ -129,7 +125,6 @@ public actor PumpHost {
         return id
     }
 
-    /// Run, and keep running across the waits the engine asks for.
     private func runHonouringTimeouts() async throws {
         while true {
             try await run()
@@ -192,7 +187,6 @@ public actor PumpHost {
         throw violation
     }
 
-    /// Append to the transcript and hand the line to the app's log.
     private func note(_ line: String) {
         transcript.append(line)
         if transcript.count > 400 { transcript.removeFirst(transcript.count - 400) }

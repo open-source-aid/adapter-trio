@@ -2,9 +2,7 @@ import Foundation
 
 // The half of `PumpUIDriver` that is not the engine.
 
-/// Everything the setup screens need that is not the engine.
 public protocol PumpSetupEnvironment: AnyObject, Sendable {
-    /// What the linked driver declares, or nil when this build has none.
     var driverInfo: DriverInfo? { get }
 
     func discoveredPumps() -> AsyncStream<DiscoveredPump>

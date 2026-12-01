@@ -1,12 +1,6 @@
 import AdapterTrio
 import SwiftUI
 
-/// Step one: find the pump.
-///
-/// Every row here is an advertisement a linked driver claimed. The screen
-/// applies no filter of its own — `matchAdvertisement` over the driver's own
-/// `BleMatch` has already decided — so a pump that does not appear is one the
-/// driver did not claim, which is a driver question and not a UI one.
 public struct YpsoScanView: View {
     @ObservedObject var viewModel: YpsoScanViewModel
 

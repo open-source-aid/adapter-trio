@@ -2,14 +2,6 @@ import Foundation
 import AdapterTrio
 import SwiftUI
 
-/// What the app knows about bonding, which is less than a user expects.
-///
-/// iOS draws the passkey dialog itself. There is no API that hands an app the
-/// code, none that tells it the sheet went up, and none that says whether a
-/// bond already exists. So this screen never collects a PIN: it says where to
-/// look for the number — the pump's own screen — and reports what the link
-/// did afterwards. `BondingState` is already written to that standard, and
-/// this view model adds no certainty it does not have.
 @MainActor public final class YpsoBondingViewModel: ObservableObject {
     @Published public private(set) var state: BondingState = .unknown
     /// True once `beginBonding` has been asked for, so the screen can stop
@@ -41,7 +33,6 @@ import SwiftUI
         return nil
     }
 
-    /// The headline for the state the screen is in.
     public var title: String {
         switch state {
         case .unknown:
@@ -55,7 +46,6 @@ import SwiftUI
         }
     }
 
-    /// The body text, which is the honest part.
     public var explanation: String {
         switch state {
         case .unknown:
@@ -141,9 +131,7 @@ import SwiftUI
         guard watchTask == nil else { return }
         watchTask = Task { [pump] in
             self.state = await pump.bondingState
-            // Already bonded when the screen opened. The work is done, and
-            // the flow moves on rather than asking for it again; the stream
-            // is still watched, because a bond can be lost.
+            // Already bonded when the screen opened.
             if self.state == .bonded { self.onBonded() }
             for await next in pump.bondingStates() {
                 if Task.isCancelled { break }
@@ -166,24 +154,13 @@ import SwiftUI
     }
 
     /// Whether the screen may offer to carry on without a confirmed bond.
-    ///
-    /// Exactly `.unknown`, which is not "unbonded": iOS offers no way to ask
-    /// whether this phone is already bonded with a peripheral, so a phone
-    /// that bonded last week reports `.unknown` today. Making that a dead end
-    /// would stop the flow on exactly the phones where bonding already works.
-    /// Nothing downstream is weakened by it — the pairing checklist reads the
-    /// bond for itself, and `.failed` is still a blocker there.
     public var canContinueUnconfirmed: Bool { state == .unknown }
 
-    /// Carry on with a bond this app cannot confirm. Offered only for
-    /// `.unknown`; a reported failure is a thing to fix, not to walk past.
     public func continueUnconfirmed() {
         guard canContinueUnconfirmed else { return }
         onBonded()
     }
 
-    /// Try again after a failure. Nothing is cleared but the local flag: the
-    /// next state the transport reports is the truth.
     public func retry() {
         hasStarted = false
         beginBonding()
