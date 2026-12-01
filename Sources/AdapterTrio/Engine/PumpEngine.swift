@@ -2,7 +2,6 @@ import Foundation
 
 /// The sans-IO driver state machine, as the host sees it.
 public protocol PumpEngine: AnyObject, Sendable {
-    /// Queue a command.
     func submit(command: Command) throws -> UInt32
 
     /// Abandon whatever is running and bring delivery back to a known-safe
@@ -18,7 +17,6 @@ public protocol PumpEngine: AnyObject, Sendable {
 
     func handleWallClock(unixMillis: UInt64)
 
-    /// The link dropped.
     func handleLinkLost()
 
     /// A notification from a characteristic the driver declared `notify`
@@ -36,7 +34,6 @@ public protocol PumpEngine: AnyObject, Sendable {
 
     func state() -> EngineState
 
-    /// The therapy state machine's current state.
     func therapy() -> TherapyState
 
     /// Why this command would be refused right now, or nil if it would be

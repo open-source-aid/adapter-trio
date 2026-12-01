@@ -3,7 +3,6 @@ import Foundation
 
 /// Everything the adapter remembers across launches.
 public struct TrioPumpManagerState: Sendable, Equatable {
-    /// The pump serial, as the device reported it.
     public var pumpSerial: String?
     public var pumpFirmware: String?
     public var pumpAddress: Data?
@@ -15,7 +14,6 @@ public struct TrioPumpManagerState: Sendable, Equatable {
     /// the server keys.
     public var storageNamespace: String
 
-    /// The pump's time zone.
     public var timeZone: TimeZone
     public var insulinType: InsulinType?
 
@@ -25,7 +23,6 @@ public struct TrioPumpManagerState: Sendable, Equatable {
     /// The highest history sequence already handed to Trio.
     public var lastHistorySequence: UInt32
 
-    /// A dose this adapter commanded.
     public struct CommandedDose: Sendable, Equatable {
         /// The dose's identity for its whole life.
         public var identifier: String

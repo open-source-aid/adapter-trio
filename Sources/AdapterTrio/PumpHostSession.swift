@@ -28,7 +28,6 @@ public actor PumpHostSession {
     /// How many commands are running.
     private var running = 0
 
-    // The FIFO gate.
     private var busy = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
 

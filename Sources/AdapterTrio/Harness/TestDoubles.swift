@@ -2,7 +2,6 @@ import Foundation
 
 // Host services that run in process, on virtual time, with faults you choose.
 
-/// Virtual host time.
 public final class VirtualClock: HostClock, @unchecked Sendable {
     private let lock = NSLock()
     private var monotonic: MonotonicTime

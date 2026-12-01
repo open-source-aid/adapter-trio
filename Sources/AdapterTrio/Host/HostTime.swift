@@ -2,7 +2,6 @@ import Foundation
 
 // Host time.
 
-/// Monotonic host time, in milliseconds.
 public struct MonotonicTime: Hashable, Comparable, Sendable {
     public let milliseconds: UInt64
     public init(milliseconds: UInt64) { self.milliseconds = milliseconds }
@@ -28,7 +27,6 @@ public struct UTCTime: Hashable, Comparable, Sendable {
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.unixMilliseconds < rhs.unixMilliseconds }
 }
 
-/// Host time.
 public protocol HostClock: Sendable {
     var now: MonotonicTime { get }
     var wallClock: UTCTime { get }

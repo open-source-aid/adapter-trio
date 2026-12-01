@@ -106,7 +106,6 @@ struct KeychainItems: Sendable {
     }
 }
 
-/// A `SecureStore` backed by the keychain.
 public struct KeychainStore: SecureStore {
     public let namespace: String
     /// False only where the data-protection keychain is unavailable — an

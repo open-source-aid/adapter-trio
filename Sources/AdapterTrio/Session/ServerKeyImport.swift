@@ -58,9 +58,7 @@ public struct PendoraSessionLink: Sendable {
 
     /// The whole link, before anything is decoded.
     static let maxLinkBytes = 256 * 1024
-    /// The bundle, decoded.
     static let maxBundleBytes = 192 * 1024
-    /// The password, decoded.
     static let maxPasswordBytes = 1024
 
     /// The bundle JSON, as UTF-8 bytes.
@@ -156,14 +154,12 @@ public struct PendoraSessionLink: Sendable {
 
 // MARK: - The sealed bundle
 
-/// Opening one sealed, password-derived bundle.
 public protocol SealedBundleOpener: Sendable {
     /// The plaintext inside `bundle`, or
     /// `ServerKeyImportError.couldNotBeRead`.
     func open(bundle: [UInt8], password: [UInt8]) throws -> [UInt8]
 }
 
-/// The Pendora bundle, opened with libsodium.
 public struct LibsodiumBundleOpener: SealedBundleOpener {
     /// Constructing `Sodium` is what runs `sodium_init()`, and it is
     /// idempotent: the initialisation is a `static let` inside the library,
@@ -178,7 +174,6 @@ public struct LibsodiumBundleOpener: SealedBundleOpener {
     static let kdfName = "argon2id"
     static let minTime = 1
     static let maxTime = 10
-    /// 256 MiB, in KiB.
     static let maxMemoryKiB = 256 * 1024
     static let minSaltBytes = 16
     static let maxSaltBytes = 64

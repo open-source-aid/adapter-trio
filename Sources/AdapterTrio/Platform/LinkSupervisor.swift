@@ -4,7 +4,6 @@ import Foundation
 public struct LinkSupervisor {
     /// What the transport should do now.
     public enum Decision: Equatable {
-        /// Nothing.
         case wait
         /// Ask the link for a sign of life.
         case probe

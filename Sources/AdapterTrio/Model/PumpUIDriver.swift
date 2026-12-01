@@ -28,14 +28,12 @@ public protocol PumpUIDriver: AnyObject, Sendable {
 
     /// Report the pump a server-key link is for, filing and spending nothing.
     func inspectServerKeyLink(_ link: URL) async throws -> ImportedServerKey
-    /// File the key.
     func importServerKey(from link: URL) async throws -> ImportedServerKey
     var keyProtection: HostKeyProtection { get async }
 
     /// Asking costs nothing and sends nothing — in particular it must not
     /// create a server key while looking for one.
     func pairingReadiness() async -> PairingReadiness
-    /// One shot.
     func pairPump() async -> PairingResult
     /// Where the last failed pairing stopped: UUIDs and byte counts, never
     /// payloads.

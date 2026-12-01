@@ -8,7 +8,6 @@ import Foundation
 public enum SessionTransferError: Error, Hashable, Sendable, CustomStringConvertible {
     /// Not one of ours: wrong scheme, wrong host, or not a URL at all.
     case notASessionLink
-    /// Ours, with no payload on it.
     case missingPayload
     /// A payload that is not in the encoding this format uses.
     case malformedPayload
@@ -36,7 +35,6 @@ public protocol SessionTransferFormat: Sendable {
     /// What this format calls itself, for a diagnostic that names no bytes.
     var name: String { get }
 
-    /// The candidate a URL carries.
     func blob(from url: URL) throws -> SecretBytes
 
     /// The candidate a file's contents carry.

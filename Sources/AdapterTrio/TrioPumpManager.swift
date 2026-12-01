@@ -208,7 +208,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
     /// The address binding in flight, so concurrent commands share one scan.
     private var bindTask: Task<Void, Never>?
 
-    /// The periodic status poll.
     private var pollTask: Task<Void, Never>?
 
     /// Fired once when a delivering command first reports progress.
@@ -371,7 +370,6 @@ public final class TrioPumpManager: PumpManager, @unchecked Sendable {
         pollTask = nil
     }
 
-    /// One status read, applied.
     func refreshStatus() async {
         await bindPumpAddress()
         let run = await session.submit(.status)

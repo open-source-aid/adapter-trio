@@ -26,7 +26,6 @@ public struct DeliveryCapability: Sendable, Equatable {
         self.deliveryFeature = deliveryFeature
     }
 
-    /// Commands that can increase delivery.
     public static let deliveringCommands: Set<CommandKind> = [
         .bolus, .rateBolus, .tempBasal, .extendedBolus, .setBasalProfile, .resume
     ]
@@ -54,7 +53,6 @@ public struct DeliveryCapability: Sendable, Equatable {
 public enum PumpPairingState: Sendable, Equatable {
     /// The engine has not finished reading its slots yet.
     case loading
-    /// No session.
     case unpaired
     case pairing
     case paired

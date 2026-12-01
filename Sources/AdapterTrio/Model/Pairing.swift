@@ -6,7 +6,6 @@ import Foundation
 public enum ServerKeyPresence: Sendable, Equatable, Hashable {
     case present
     case absent
-    /// This build cannot tell.
     case cannotTell
 }
 
@@ -70,9 +69,7 @@ public struct PairingReadiness: Sendable, Equatable {
 /// take.
 public enum PairingResult: Sendable, Equatable {
     case paired
-    /// A precondition failed.
     case notAttempted(PairingBlocker)
-    /// The engine refused.
     case refused(Refusal)
     /// Sent, and the pump kept the key it had.
     case failed(Failure)

@@ -44,12 +44,10 @@ public enum TrioPumpStatusNotice: Sendable, Equatable {
     case notPaired(String)
     /// An `Outcome.unknown` is latched.
     case deliveryUncertain
-    /// The pump is stopped.
     case suspended
     /// This build of the bindings has no `delivery` feature: status and
     /// history work, and nothing can be commanded.
     case readOnly
-    /// Nothing to say.
     case none
 }
 
@@ -92,7 +90,6 @@ extension TrioPumpManager {
         lock.withLock { storedPairing = nil }
     }
 
-    /// A pairing was imported and confirmed.
     func confirmPairing() {
         lock.withLock {
             storedPairing = .paired

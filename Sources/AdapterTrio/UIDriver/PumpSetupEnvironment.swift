@@ -33,10 +33,8 @@ public protocol PumpSetupEnvironment: AnyObject, Sendable {
 }
 
 public extension PumpSetupEnvironment {
-    /// Nothing waiting.
     func claimWaitingLink() async -> URL? { nil }
 
-    /// Fails closed.
     func serverKeyPresence(forSerial _: String) async -> ServerKeyPresence { .cannotTell }
 }
 

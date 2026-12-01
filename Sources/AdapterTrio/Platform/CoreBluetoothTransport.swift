@@ -111,7 +111,6 @@ enum BleErrorClass: Equatable {
     case authorizationRequired(code: UInt8)
     /// Any other ATT status: the pump answered, and said no.
     case pumpRefused(code: UInt8)
-    /// The link is not there.
     case linkLost(bonding: BondingFailure?)
     /// Nothing better is known.
     case terminal
@@ -268,7 +267,6 @@ private actor OperationGate {
 
 // MARK: - Transport
 
-/// A `BleTransport` over CoreBluetooth.
 public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Sendable {
     /// How long an operation may stay unanswered before it is reported as
     /// `.timeout`.
@@ -397,7 +395,6 @@ public final class CoreBluetoothTransport: NSObject, BleTransport, @unchecked Se
         return result
     }
 
-    /// Queue-confined.
     private func begin(_ op: BleOp, _ continuation: CheckedContinuation<BleResult, Never>) {
         dispatchPrecondition(condition: .onQueue(queue))
 

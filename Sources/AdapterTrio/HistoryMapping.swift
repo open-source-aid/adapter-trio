@@ -4,12 +4,10 @@ import HealthKit
 
 /// Turning the engine's history into the events Trio stores.
 public enum HistoryMapping {
-    /// The identity Trio deduplicates on.
     public static func syncIdentifier(serial: String, sequence: UInt32) -> String {
         historySyncId(serial: serial, sequence: sequence)
     }
 
-    /// The bytes that identity travels in.
     public static func rawIdentity(serial: String, sequence: UInt32) -> Data {
         Data(syncIdentifier(serial: serial, sequence: sequence).utf8)
     }

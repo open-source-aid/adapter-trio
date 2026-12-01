@@ -341,7 +341,6 @@ extension TrioPumpManager {
         )
     }
 
-    /// What this bolus was for, in milliunits.
     private func totalMilliunits(reported: UInt32) -> UInt32 {
         guard reported == 0 else { return reported }
         return lock.withLock { state.inFlightDose?.requestedMilliunits } ?? 0

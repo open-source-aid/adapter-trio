@@ -3,8 +3,8 @@ import Foundation
 import OsaidBindings
 import XCTest
 
-/// The first driver this build of the bindings links. These tests exercise
-/// the host against a real driver's own GATT table rather than a copy.
+/// The first driver this build of the bindings links. The host is exercised
+/// against a real driver's own GATT table rather than a copy.
 let anyDriverInfo: DriverInfo = {
     guard let info = drivers().first?.info() else {
         fatalError("this build of the bindings links no driver")

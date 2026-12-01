@@ -104,7 +104,6 @@ extension TrioPumpManager: PumpUIDriver {
         )
     }
 
-    /// Pair this pump, once.
     public func pairPump() async -> PairingResult {
         // Pairing runs on a manager the app has not started yet, so the
         // transcript would otherwise miss the one exchange worth logging.

@@ -20,7 +20,6 @@ public enum SessionOrigin: Sendable, Hashable {
     case inApp
     /// A URL the operating system handed us.
     case deeplink
-    /// A file the user picked.
     case file
 }
 

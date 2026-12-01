@@ -9,7 +9,6 @@ public extension Action {
     /// The id whose completion must quote it back (E1).
     var id: UInt32 { actionId(action: self) }
 
-    /// A short, redacted line for the transcript.
     var transcriptLine: String {
         switch self {
         case let .ble(id, op): return "op#\(id) ble \(op.transcriptLine)"

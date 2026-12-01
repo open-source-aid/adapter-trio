@@ -29,7 +29,6 @@ public protocol CryptoKeyStore: Sendable {
     var protection: HostKeyProtection { get }
 }
 
-/// Cryptographically secure bytes.
 func secureRandomBytes(_ count: Int) -> [UInt8] {
     guard count > 0 else { return [] }
     var bytes = [UInt8](repeating: 0, count: count)
@@ -150,7 +149,6 @@ public struct KeychainKeyStore: CryptoKeyStore {
 }
 #endif
 
-/// Keys in memory, for tests.
 public final class InMemoryCryptoKeyStore: CryptoKeyStore, @unchecked Sendable {
     private let lock = NSLock()
     private var keys: [String: Data]

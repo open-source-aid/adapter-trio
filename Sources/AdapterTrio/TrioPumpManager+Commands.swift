@@ -472,7 +472,6 @@ public extension TrioPumpManager {
     }
 
     private func syncHistory(session: PumpHostSession) async {
-        // Unbounded once there is a cursor.
         let cursor = currentSnapshot().state.lastHistorySequence
         let history = await readHistory(session: session, limit: cursor > 0 ? nil : Self.firstSyncRecords)
 
