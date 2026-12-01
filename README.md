@@ -1,13 +1,15 @@
 # adapter-trio
 
 The Swift side of an open-source-aid driver, and the adapter that lets Trio
-drive one. Pumps today, CGMs next. No driver-specific code: a driver is
-chosen by id from the registry the bindings link.
+drive one. Pumps today, CGMs next. `AdapterTrio` carries no driver-specific
+code: a driver is chosen by id from the registry the bindings link, and each
+driver's own kit is a target beside it.
 
 | Target | |
 |---|---|
 | `OsaidBindings` | The generated UniFFI surface. Built from the `bindings` crate; not in git. |
 | `AdapterTrio` | The host runtime (action loop, CoreBluetooth, keychain, session import) and the LoopKit `PumpManager`. |
+| `YpsoKit` | The YpsoPump: its driver lookup, and its setup and settings screens. One target per driver. |
 
 The `PumpManagerUI` conformance is not here yet: it still reaches into one
 driver's screens.
