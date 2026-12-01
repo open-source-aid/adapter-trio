@@ -20,8 +20,8 @@ import XCTest
     }
 
     func testReAdvertisementUpdatesInPlaceRatherThanAppending() async {
-        let same = PreviewYpsoPump.discovered(name: "YpsoPump 10045678", address: [1, 2, 3, 4, 5, 6])
-        let again = PreviewYpsoPump.discovered(name: "YpsoPump 10045678", address: [1, 2, 3, 4, 5, 6], rssi: -40)
+        let same = PreviewYpsoPump.discovered(name: "YpsoPump 10155555", address: [1, 2, 3, 4, 5, 6])
+        let again = PreviewYpsoPump.discovered(name: "YpsoPump 10155555", address: [1, 2, 3, 4, 5, 6], rssi: -40)
         let model = YpsoScanViewModel(pump: PreviewYpsoPump(discovered: [same, again]), onSelected: { _ in })
 
         model.startScanning()

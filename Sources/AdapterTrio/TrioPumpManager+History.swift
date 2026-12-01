@@ -70,8 +70,7 @@ extension TrioPumpManager {
                 serial: serial,
                 profile: snapshot.state.basalProfile,
                 timeZone: snapshot.state.timeZone,
-                insulinType: snapshot.state.insulinType,
-                wasProgrammedByPumpUI: programmedOnThePump(entry, recordStart: snapshot.state.doseRecordStart)
+                insulinType: snapshot.state.insulinType
             ) else { continue }
             noteClockAndTotals(entry, event: event)
             if let reason = Self.emulationInternal(event) {
@@ -199,16 +198,6 @@ extension TrioPumpManager {
         return "the zero-rate pause an emulated temp basal runs on"
     }
 
-    private func programmedOnThePump(_ entry: HistoryEntry, recordStart: Date?) -> Bool {
-        switch entry.event {
-        case .bolus,
-             .extendedBolusEnded:
-            guard let recordStart else { return false }
-            return HistoryMapping.date(ofEntry: entry) >= recordStart
-        default:
-            return false
-        }
-    }
 
     func reconciliationDate(at syncDate: Date, unaccounted dose: TrioPumpManagerState.CommandedDose?) -> Date {
         guard let dose else { return syncDate }

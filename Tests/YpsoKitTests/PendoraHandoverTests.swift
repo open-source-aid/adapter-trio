@@ -23,7 +23,7 @@ final class PendoraHandoverTests: XCTestCase {
     func testAPumpThisPhoneDoesNotKnowIsAnAdd() async {
         let decision = await decision(snapshot: PreviewYpsoPump.unpairedSnapshot)
         XCTAssertEqual(decision?.kind, .add)
-        XCTAssertEqual(decision?.serial, "10045678")
+        XCTAssertEqual(decision?.serial, "10155555")
         XCTAssertNil(decision?.currentSerial)
         XCTAssertTrue(decision?.showsConfirm ?? false)
     }

@@ -22,7 +22,7 @@ import XCTest
 @MainActor
 final class PairingTests: XCTestCase {
     private static let address = Data([0xEC, 0x2A, 0xF0, 0x01, 0x02, 0x03])
-    private static let serial = "10045678"
+    private static let serial = "10155555"
 
     /// A manager that has been through the rest of setup: a chosen pump, a
     /// stored pairing record, a filed key and a bond iOS confirmed.
@@ -81,7 +81,7 @@ final class PairingTests: XCTestCase {
     /// The key the engine is told to agree against is the one
     /// The host files a server key under the same name.
     func testTheServerKeyRefIsTheOneTheImporterFiles() {
-        XCTAssertEqual(HostKeyRef.server(forSerial: Self.serial), "server.10045678")
+        XCTAssertEqual(HostKeyRef.server(forSerial: Self.serial), "server.10155555")
     }
 
     // MARK: - Refused: nothing was sent

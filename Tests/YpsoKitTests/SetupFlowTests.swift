@@ -62,7 +62,7 @@ final class SetupFlowLinkTests: XCTestCase {
         await coordinator.handover.task?.value
 
         XCTAssertTrue(coordinator.path.isEmpty, "no screen was pushed")
-        XCTAssertEqual(coordinator.handover.prompt?.serial, "10045678")
+        XCTAssertEqual(coordinator.handover.prompt?.serial, "10155555")
         XCTAssertEqual(pump.inspectedServerKeyLinks, [Self.serverKeyLink])
         XCTAssertTrue(pump.importedServerKeyLinks.isEmpty, "nothing is filed before the person confirms")
         XCTAssertTrue(pump.importedSessionSources.isEmpty, "and it is not offered as a pairing either")
@@ -114,7 +114,7 @@ final class WaitingLinkTests: XCTestCase {
         // nothing to scan for and nothing to choose.
         XCTAssertEqual(coordinator.root, .handover)
         XCTAssertTrue(coordinator.path.isEmpty)
-        XCTAssertEqual(coordinator.handover.prompt?.serial, "10045678")
+        XCTAssertEqual(coordinator.handover.prompt?.serial, "10155555")
         XCTAssertTrue(pump.importedServerKeyLinks.isEmpty, "nothing is filed before the person confirms")
     }
 
@@ -219,9 +219,9 @@ final class FlowSerialTests: XCTestCase {
     func testAScannedPumpsAdvertisedSerialIsCarriedForward() {
         let coordinator = YpsoSetupCoordinator(pump: PreviewYpsoPump())
 
-        coordinator.carryForward(serialFrom: "YpsoPump 10045678")
+        coordinator.carryForward(serialFrom: "YpsoPump 10155555")
 
-        XCTAssertEqual(coordinator.pumpSerial, "10045678")
+        XCTAssertEqual(coordinator.pumpSerial, "10155555")
     }
 
     func testAConfiguredPumpsSerialIsReadAsTheFlowOpens() async {
@@ -229,6 +229,6 @@ final class FlowSerialTests: XCTestCase {
 
         await coordinator.begin()
 
-        XCTAssertEqual(coordinator.pumpSerial, "10045678")
+        XCTAssertEqual(coordinator.pumpSerial, "10155555")
     }
 }

@@ -213,7 +213,7 @@ public extension PreviewYpsoPump {
         YpsoPairingReadiness(
             hasSelectedPump: true,
             hasPairingRecord: true,
-            pumpSerial: "10045678",
+            pumpSerial: "10155555",
             serverKey: .present,
             bonding: .bonded
         )
@@ -223,7 +223,7 @@ public extension PreviewYpsoPump {
         YpsoPairingReadiness(
             hasSelectedPump: true,
             hasPairingRecord: true,
-            pumpSerial: "10045678",
+            pumpSerial: "10155555",
             serverKey: .absent,
             bonding: .bonded
         )
@@ -243,7 +243,7 @@ public extension PreviewYpsoPump {
         YpsoPairingReadiness(
             hasSelectedPump: true,
             hasPairingRecord: true,
-            pumpSerial: "10045678",
+            pumpSerial: "10155555",
             serverKey: .present,
             bonding: .failed(.notCompleted)
         )
@@ -319,7 +319,7 @@ public extension PreviewYpsoPump {
 
     static var discoveredFixtures: [DiscoveredPump] {
         [
-            discovered(name: "YpsoPump 10045678", address: [0xEC, 0x2A, 0xF0, 0x01, 0x02, 0x03]),
+            discovered(name: "YpsoPump 10155555", address: [0xEC, 0x2A, 0xF0, 0x01, 0x02, 0x03]),
             discovered(name: "YpsoPump 10099999", address: [0xEC, 0x2A, 0xF0, 0x04, 0x05, 0x06], rssi: -81),
             discovered(name: nil, address: [0xEC, 0x2A, 0xF0, 0x07, 0x08, 0x09], rssi: -90)
         ]
@@ -327,7 +327,7 @@ public extension PreviewYpsoPump {
 
     static var sessionFixture: ImportedSession {
         ImportedSession(
-            serial: 10_045_678,
+            serial: 10_155_555,
             address: Data([0xEC, 0x2A, 0xF0, 0x01, 0x02, 0x03]),
             version: 1,
             keyless: false,
@@ -340,7 +340,7 @@ public extension PreviewYpsoPump {
     /// exposure warning.
     static var sessionFromFileFixture: ImportedSession {
         ImportedSession(
-            serial: 10_045_678,
+            serial: 10_155_555,
             address: Data([0xEC, 0x2A, 0xF0, 0x01, 0x02, 0x03]),
             version: 1,
             keyless: false,
@@ -351,7 +351,7 @@ public extension PreviewYpsoPump {
 
     static var serverKeyFixture: ImportedServerKey {
         ImportedServerKey(
-            serial: "10045678",
+            serial: "10155555",
             slot: 3,
             fingerprint: "9f1c04be",
             protection: .secureEnclaveSealed,
@@ -379,7 +379,7 @@ public extension PreviewYpsoPump {
                 alarms: []
             ),
             lastCommunication: Date(timeIntervalSinceReferenceDate: 765_000_000),
-            serial: 10_045_678
+            serial: 10_155_555
         )
     }
 
@@ -405,7 +405,7 @@ public extension PreviewYpsoPump {
                 alarms: [Alarm(kind: .reservoirLow, code: 12), Alarm(kind: .batteryLow, code: 7)]
             ),
             lastCommunication: Date(timeIntervalSinceReferenceDate: 765_000_000),
-            serial: 10_045_678
+            serial: 10_155_555
         )
     }
 }

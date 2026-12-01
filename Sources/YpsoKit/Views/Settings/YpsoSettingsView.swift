@@ -248,11 +248,11 @@ public struct YpsoSettingsView: View {
 }
 
 #Preview("Key rejected") {
-    NavigationStack { settingsPreview(YpsoPumpSnapshot(engineState: .keyRejected, serial: 10_045_678)) }
+    NavigationStack { settingsPreview(YpsoPumpSnapshot(engineState: .keyRejected, serial: 10_155_555)) }
 }
 
 #Preview("Nothing reported yet") {
     NavigationStack {
-        settingsPreview(YpsoPumpSnapshot(engineState: .paired, serial: 10_045_678))
+        settingsPreview(YpsoPumpSnapshot(engineState: .paired, serial: 10_155_555))
     }
 }

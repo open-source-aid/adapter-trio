@@ -27,19 +27,17 @@ public enum HistoryMapping {
         }
     }
 
-    /// - Parameter wasProgrammedByPumpUI: whether this record is a dose
-    /// somebody started on the pump itself. The pump does not say, and
-    /// nothing here guesses: the caller decides it by reconciling the record
-    /// against what it commanded, and passes false — "no claim" — whenever it
-    /// cannot. It is carried on bolus doses only, because a bolus is the only
-    /// dose that can be told apart that way.
+    // `DoseEntry.wasProgrammedByPumpUI` is left alone: the pump records a
+    // bolus without saying who asked for it, so there is nothing to set it
+    // from. Reconciling against commanded doses was tried and marked 19
+    // app-commanded boluses as pump-programmed, because a record the pump
+    // rewrites when it finishes is seen twice.
     public static func newPumpEvent(
         from entry: HistoryEntry,
         serial: String,
         profile: [BasalSegment],
         timeZone: TimeZone,
-        insulinType: InsulinType?,
-        wasProgrammedByPumpUI: Bool = false
+        insulinType: InsulinType?
     ) -> NewPumpEvent? {
         let at = date(ofEntry: entry)
         let raw = rawIdentity(serial: serial, sequence: entry.sequence)
@@ -49,14 +47,14 @@ public enum HistoryMapping {
         case let .bolus(kind, requestedMilliunits, deliveredMilliunits, seconds, automatic, inProgress, emulated):
             // Priming fills the tubing and the cannula.
             if kind == .priming {
-                return NewPumpEvent(date: at, dose: nil, raw: raw, title: "Prime", type: .prime)
+                return NewPumpEvent(date: at, dose: nil, raw: raw, title: "", type: .prime)
             }
             // An absolute temp basal is delivered as an extended bolus, and
             // the records that leaves are fragments: a window cut short by
             // the next enactment, stamped with what elapsed rather than the
             // rate that was asked for.
             if emulated {
-                return NewPumpEvent(date: at, dose: nil, raw: raw, title: "Temp basal", type: .tempBasal)
+                return NewPumpEvent(date: at, dose: nil, raw: raw, title: "", type: .tempBasal)
             }
             let dose = DoseEntry(
                 type: .bolus,
@@ -71,10 +69,9 @@ public enum HistoryMapping {
                 automatic: automatic,
                 // `Bolus { in_progress: true }` maps straight onto
                 // `DoseEntry.isMutable`: the amount can still change.
-                isMutable: inProgress,
-                wasProgrammedByPumpUI: wasProgrammedByPumpUI
+                isMutable: inProgress
             )
-            return NewPumpEvent(date: at, dose: dose, raw: raw, title: title(forBolus: kind), type: .bolus)
+            return NewPumpEvent(date: at, dose: dose, raw: raw, title: "", type: .bolus)
 
         case let .extendedBolusEnded(deliveredMilliunits):
             // Extended boluses are not exposed to LoopKit (it has no concept
@@ -89,17 +86,16 @@ public enum HistoryMapping {
                 deliveredUnits: TrioInsulin.loopKitUnits(milliunits: deliveredMilliunits),
                 syncIdentifier: syncIdentifier,
                 insulinType: insulinType,
-                automatic: false,
-                wasProgrammedByPumpUI: wasProgrammedByPumpUI
+                automatic: false
             )
-            return NewPumpEvent(date: at, dose: dose, raw: raw, title: "Extended bolus", type: .bolus)
+            return NewPumpEvent(date: at, dose: dose, raw: raw, title: "", type: .bolus)
 
         case let .tempBasal(rate, seconds, phase):
             guard let milliunitsPerHour = TempBasalResolution.absoluteMilliunitsPerHour(
                 rate, profile: profile, at: at, timeZone: timeZone
             ) else {
                 // A percentage with no profile to resolve it against.
-                return NewPumpEvent(date: at, dose: nil, raw: raw, title: "Temp basal", type: .tempBasal)
+                return NewPumpEvent(date: at, dose: nil, raw: raw, title: "", type: .tempBasal)
             }
             let dose = DoseEntry(
                 type: .tempBasal,
@@ -114,14 +110,14 @@ public enum HistoryMapping {
                 automatic: true,
                 isMutable: phase != .ended
             )
-            return NewPumpEvent(date: at, dose: dose, raw: raw, title: "Temp basal", type: .tempBasal)
+            return NewPumpEvent(date: at, dose: dose, raw: raw, title: "", type: .tempBasal)
 
         case .suspended:
             return NewPumpEvent(
                 date: at,
                 dose: DoseEntry(suspendDate: at),
                 raw: raw,
-                title: "Suspend",
+                title: "",
                 type: .suspend
             )
 
@@ -130,12 +126,12 @@ public enum HistoryMapping {
                 date: at,
                 dose: DoseEntry(resumeDate: at, insulinType: insulinType),
                 raw: raw,
-                title: "Resume",
+                title: "",
                 type: .resume
             )
 
         case .rewound:
-            return NewPumpEvent(date: at, dose: nil, raw: raw, title: "Rewind", type: .rewind)
+            return NewPumpEvent(date: at, dose: nil, raw: raw, title: "", type: .rewind)
 
         case let .replaced(component):
             guard let replaceable = replaceableComponent(component) else {
@@ -145,7 +141,7 @@ public enum HistoryMapping {
                 date: at,
                 dose: nil,
                 raw: raw,
-                title: "Replaced \(replaceable.rawValue)",
+                title: "",
                 type: .replaceComponent(componentType: replaceable)
             )
 
@@ -262,16 +258,6 @@ public enum HistoryMapping {
         )
     }
 
-    private static func title(forBolus kind: BolusKind) -> String {
-        switch kind {
-        case .normal: return "Bolus"
-        case .smb: return "Automatic bolus"
-        case .priming: return "Prime"
-        case .extended: return "Extended bolus"
-        case .combined: return "Combined bolus"
-        case .unrecognized: return "Bolus"
-        }
-    }
 }
 
 extension HKUnit {

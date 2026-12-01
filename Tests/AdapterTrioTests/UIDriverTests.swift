@@ -122,7 +122,7 @@ final class UIDriverTests: XCTestCase {
 
         let after = await rig.manager.snapshot()
         XCTAssertEqual(after.engineState, .paired)
-        XCTAssertEqual(after.serial, 10_045_678)
+        XCTAssertEqual(after.serial, 10_155_555)
         XCTAssertTrue(rig.manager.isOnboarded)
     }
 
@@ -160,10 +160,10 @@ final class UIDriverTests: XCTestCase {
     }
 
     func testSnapshotCarriesANumericSerialWhenThePumpHasOne() async {
-        let rig = TestRig(state: TrioPumpManagerState(pumpSerial: "10045678"))
+        let rig = TestRig(state: TrioPumpManagerState(pumpSerial: "10155555"))
         await rig.settle()
         let snapshot = await rig.manager.snapshot()
-        XCTAssertEqual(snapshot.serial, 10_045_678)
+        XCTAssertEqual(snapshot.serial, 10_155_555)
     }
 
     func testSnapshotUpdatesYieldWhenThePumpSaysSomething() async throws {
@@ -337,7 +337,7 @@ final class UIDriverTests: XCTestCase {
 
         _ = try await rig.manager.importSession(from: .link(URL(string: "trio://pump-session")!))
 
-        XCTAssertEqual(rig.manager.rawState["pumpSerial"] as? String, "10045678")
+        XCTAssertEqual(rig.manager.rawState["pumpSerial"] as? String, "10155555")
         XCTAssertEqual(
             rig.manager.storageNamespace,
             duringSetup,
@@ -350,12 +350,12 @@ final class UIDriverTests: XCTestCase {
     func testTheNamespaceIsCarriedInRawStateAcrossARelaunch() {
         var state = TrioPumpManagerState(rawState: [:])
         let duringSetup = state.storageNamespace
-        state.pumpSerial = "10045678"
+        state.pumpSerial = "10155555"
 
         let restored = TrioPumpManagerState(rawState: state.rawValue)
 
         XCTAssertEqual(restored.storageNamespace, duringSetup)
-        XCTAssertNotEqual(restored.storageNamespace, "10045678")
+        XCTAssertNotEqual(restored.storageNamespace, "10155555")
         XCTAssertNotEqual(restored.storageNamespace, "unpaired")
     }
 
@@ -373,11 +373,11 @@ final class UIDriverTests: XCTestCase {
     /// serial and no namespace reads the store it was written to, and pins it
     /// from then on.
     func testAStateStoredUnderTheOldRuleKeepsReadingItsOwnStore() {
-        let legacy = TrioPumpManagerState(rawState: ["pumpSerial": "10045678"])
-        XCTAssertEqual(legacy.storageNamespace, "10045678")
+        let legacy = TrioPumpManagerState(rawState: ["pumpSerial": "10155555"])
+        XCTAssertEqual(legacy.storageNamespace, "10155555")
         XCTAssertEqual(
             TrioPumpManagerState(rawState: legacy.rawValue).storageNamespace,
-            "10045678",
+            "10155555",
             "and it never moves again"
         )
     }
@@ -385,7 +385,7 @@ final class UIDriverTests: XCTestCase {
     /// `unpair()` erases the session; it does not move the pump to a new
     /// store. The monotonic slots are deliberately left where they are.
     func testUnpairDoesNotChangeTheNamespace() async throws {
-        let rig = TestRig(engineState: .paired, state: TrioPumpManagerState(pumpSerial: "10045678"))
+        let rig = TestRig(engineState: .paired, state: TrioPumpManagerState(pumpSerial: "10155555"))
         await rig.settle()
         let before = rig.manager.storageNamespace
 
@@ -437,7 +437,7 @@ final class UIDriverTests: XCTestCase {
     func testAClaimIsKeptOnlyForTheDriverAskedFor() {
         let advertisement = Advertisement(
             address: Data([0x01, 0x02, 0x03, 0x04, 0x05, 0x06]),
-            name: "TestPump 10045678",
+            name: "TestPump 10155555",
             serviceUuids: [],
             manufacturerId: nil,
             manufacturerData: Data(),
@@ -488,7 +488,7 @@ final class RecordingSetupEnvironment: PumpSetupEnvironment, @unchecked Sendable
         DiscoveredPump(
             advertisement: Advertisement(
                 address: address,
-                name: "TestPump 10045678",
+                name: "TestPump 10155555",
                 serviceUuids: [],
                 manufacturerId: nil,
                 manufacturerData: Data(),
@@ -523,7 +523,7 @@ final class RecordingSetupEnvironment: PumpSetupEnvironment, @unchecked Sendable
         waitingLink: URL? = nil,
         sessionResult: Result<ImportedSession, any Error> = .success(
             ImportedSession(
-                serial: 10_045_678,
+                serial: 10_155_555,
                 address: RecordingSetupEnvironment.address,
                 version: 1,
                 keyless: false,
@@ -532,7 +532,7 @@ final class RecordingSetupEnvironment: PumpSetupEnvironment, @unchecked Sendable
             )
         ),
         serverKeyResult: Result<ImportedServerKey, any Error> = .success(
-            ImportedServerKey(serial: "10045678", slot: 3, fingerprint: "9f1c04be", protection: .memoryOnly)
+            ImportedServerKey(serial: "10155555", slot: 3, fingerprint: "9f1c04be", protection: .memoryOnly)
         )
     ) {
         self.bonding = bonding

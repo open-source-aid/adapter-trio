@@ -394,16 +394,14 @@ final class InFlightBolusEngine: PumpEngine, @unchecked Sendable {
         XCTAssertFalse(boluses.contains { $0.raw == ours }, "and ours was already reported, under its own identity")
 
         let userDose = boluses.first { $0.dose?.programmedUnits == 0.5 }
-        XCTAssertEqual(userDose?.dose?.wasProgrammedByPumpUI, true, "it matches nothing we sent")
-        XCTAssertEqual(userDose?.dose?.deliveredUnits, 0.5, "and it still counts towards IOB")
+        XCTAssertEqual(userDose?.dose?.deliveredUnits, 0.5, "a bolus we did not send still counts towards IOB")
 
         let older = boluses.first { $0.dose?.programmedUnits == 0.3 }
         XCTAssertNotNil(older, "a record from before the adapter kept one is still reported")
-        XCTAssertEqual(
-            older?.dose?.wasProgrammedByPumpUI,
-            false,
-            "there was nothing to compare it against, so no claim is made"
-        )
+
+        // The pump does not record who asked for a bolus, so no dose claims
+        // to have been programmed on it.
+        XCTAssertFalse(boluses.contains { $0.dose?.wasProgrammedByPumpUI == true })
     }
 }
 
